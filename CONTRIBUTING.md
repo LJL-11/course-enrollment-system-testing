@@ -1,3 +1,41 @@
+# 课堂研讨协作指南
+
+组长付嘉一负责主讲及合并，邬昊文负责 PPT。请用模块名作为分支名，首次开发时从最新 main 创建。以下以选课模块为例。
+
+```sh
+git switch main
+git pull --ff-only origin main
+git switch -c test/enrollment
+```
+
+| 模块 | 分支 |
+| --- | --- |
+| Main | `test/main` |
+| AuthenticationService | `test/authentication` |
+| CourseManagementService | `test/course-management` |
+| EnrollmentService | `test/enrollment` |
+| StudentPortalService | `test/student-portal` |
+| Student | `test/student` |
+| ReportService | `test/report` |
+| DataPersistenceService | `test/data-persistence` |
+| Course | `test/course` |
+| StudySchedule | `test/study-schedule` |
+
+在 `src/test/java/com/courseenrollment/` 下按模块新增测试。组合测试材料放在 `combinatorial-testing/`，公共文档放在 `docs/`。构建配置由工具链负责人统一维护。保留业务基线，修复另开分支。
+
+```sh
+mvn clean test
+git status --short
+git add src/test/java/com/courseenrollment/EnrollmentServiceTest.java
+git diff --cached
+git commit -m "test: cover enrollment rules"
+git push -u origin HEAD
+```
+
+请把示例路径换成自己的文件。提交前检查差异，排除运行数据、账号信息和本地报告。在 GitHub 发起合并到 main 的 Pull Request，写清测试场景、运行结果和已知缺陷。已有分支可直接切换，无需重复创建。
+
+## 以下为原项目贡献说明
+
 # Contributing to Online Course Enrollment System
 
 First off, thank you for considering contributing to the Online Course Enrollment System! It's people like you that make this system such a great tool.

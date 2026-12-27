@@ -5,12 +5,28 @@
 > | 项 | 内容 |
 > |---|---|
 > | 原始开源项目 | https://github.com/ahmershahdev/course-enrollment-system （MIT License） |
-> | 本仓库用途 | 小组实验 1-3 的**被测代码基线**；业务逻辑未做任何修改，仅清理了原仓库误提交的构建产物（`target/`、`*.class`）并新增 `.gitignore` |
-> | 环境要求 | JDK 17+、Maven 3.8+；`mvn test` 跑测试，`mvn exec:java` 跑程序 |
-> | 测试范围 | **只测 `com.courseenrollment` 包**；`src/main/java/model/` 是旧版重复类，不要测试或引用 |
-> | 提交规范 | 每人只改 `src/test/java/com/courseenrollment/` 下自己的 `XxxTest.java` 和自己的文档；`pom.xml` 由 7 号统一维护；禁止提交 `target/`、`*.class`、`*.jar`；推送前先 `git pull` |
+> | 本仓库用途 | 在线选课系统课堂研讨与组合测试，保留原始业务逻辑 |
+> | 环境 | 推荐 JDK 17 或 21、Maven 3.8+。生成双报告另装 Ant 1.10 并加入 PATH |
+> | 测试范围 | 使用 com.courseenrollment 包，避免引用旧版 src/main/java/model |
 >
-> 组员请一律从本仓库 clone，**不要各自去 clone 原作者仓库**，以免版本不一致导致覆盖率统计与报告合稿出错。
+> [小组分支和提交流程](CONTRIBUTING.md) · [组合测试材料](combinatorial-testing/)
+
+## 小组快速开始
+
+在仓库根目录运行以下命令。首次运行需联网下载依赖。
+
+```sh
+git clone https://github.com/LJL-11/course-enrollment-system-testing.git
+cd course-enrollment-system-testing
+mvn clean test
+```
+
+- JUnit 结果在 `target/surefire-reports/`，覆盖率见 `target/site/jacoco/index.html`。
+- 运行 `ant` 会重新测试，并在 `target/ant-reports/` 下生成 `junit-html/index.html` 和 `jacoco-html/index.html`。
+- 可选的 `ant mutation` 仅对 Main 运行 PIT 变异测试，结果见 `target/ant-reports/pit-html/`。
+- 用 `mvn exec:java` 启动程序。运行后检查数据文件变化，勿把本机记录提交到仓库。
+
+## 原项目说明
 
 <div align="center">
 

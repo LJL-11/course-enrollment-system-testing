@@ -189,7 +189,7 @@ function renderTeam() {
           .join("")}</div>
         ${coverageTable()}
         <p class="desc">统计范围为 com.courseenrollment 及其子包。两版分支总数不同，修复版的分支覆盖率略低。行覆盖率反映执行范围，无法代替断言结果。</p>
-        <div class="actions-row">${link("07_执行证据/现场重跑核验.csv", "365 项独立重跑记录")}${link("07_执行证据/修复版/连续重启验证.json", "9 轮启动与状态检查")}${data.bench.length ? act("benchmark", "", "筛选计时 " + icon("clock", 16)) : ""}${has("07_执行证据/Main变异测试/index.html") ? act("pit", "", "Main 变异测试 " + icon("code", 16)) : ""}</div>
+        <div class="actions-row">${link("07_执行证据/现场重跑核验.csv", "365 项独立重跑记录")}${link("07_执行证据/修复版/连续重启验证.json", "9 轮启动与状态检查")}${data.bench.length ? act("benchmark", "", "筛选计时 " + icon("clock", 16)) : ""}${has("07_执行证据/Main变异测试/index.html") ? act("pit", "", "变异测试（可选） " + icon("code", 16)) : ""}</div>
       </div>
       <div class="wide-section"><h2>资料与复现</h2><div class="file-list">${material}${sources.map((p) => link(p, p.split("/").pop())).join("")}
       <a href="${data.repo}/tree/0e98747bf543965d30457f0d605f535f740e51a4" target="_blank" rel="noopener" class="external">GitHub 上游基线 ${icon("diagonal", 15)}</a></div>
@@ -227,8 +227,8 @@ on("benchmark", () =>
 );
 on("pit", () =>
   showDetail(
-    "Main 变异测试",
-    `<p>${esc(data.pit?.summary ?? "本轮只对 Main 和 MainTest 做变异测试。请查阅原始报告。")}</p>
+    "Main 变异测试（可选）",
+    `<p>${esc(data.pit?.summary ?? "本轮只对 Main 和 MainTest 做变异测试。此项独立于组合覆盖统计，详见原始报告。")}</p>
     ${data.pit?.survivors.length ? "<h3>存活变异体</h3>" + data.pit.survivors.map((x) => `<h4>${esc(x.method)} · 第 ${esc(x.line)} 行</h4><p>${esc(x.note)}</p>`).join("") + "<p class='desc'>这些变异未被当前测试区分。建议的补充检查不计入本轮 365 项测试。</p>" : ""}
     ${link("07_执行证据/Main变异测试/index.html", "打开 PIT 原始报告")}`,
   ),

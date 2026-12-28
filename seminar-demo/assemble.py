@@ -1,0 +1,99 @@
+"""Assemble an offline classroom folder from two separately verified source trees.
+
+No commands are taken from the browser. Build assets stay outside both source trees.
+"""
+
+from argparse import ArgumentParser
+import csv
+from pathlib import Path
+import os
+from shutil import copy2, copytree
+from xml.etree import ElementTree as ET
+
+from build_runtime import compile_runtime, index_public, require, HERE
+from build_site import render
+from materials import build_materials
+
+
+def check_xml(directory):
+    paths = list(directory.glob("TEST-*.xml"))
+    require(len(paths) == 12, "Need 12 published JUnit XML files")
+    for path in paths:
+        tree = ET.parse(path)
+        require(not tree.findall(".//property"), "Local JVM properties must not be published")
+
+
+def evidence(base, fixed, out):
+    pub = out / "07_执行证据"
+    for project, edition, label in ((base, "baseline", "原版"), (fixed, "fixed", "修复版")):
+        target = project / "target"
+        source = target / "ant-reports"
+        destination = pub / label
+        for name in ("junit-html", "jacoco-html"):
+            require((source / name / "index.html").is_file(), f"Run Ant evidence for {edition} first")
+        check_xml(source / "public-xml")
+        for name in ("junit-html", "jacoco-html", "public-xml"):
+            copytree(source / name, destination / name, dirs_exist_ok=True)
+        current = target / "evidence" / edition
+        require((current / "junit.csv").exists(), f"Missing evidence for {edition}. Run run.py {edition}")
+        reference = project / "combinatorial-testing/results" / edition
+        for name in ("junit.csv", "observations.csv"):
+
+            def rows(p):
+                with (p / name).open(encoding="utf-8-sig", newline="") as stream:
+                    return sorted(
+                        (r["id"], r["status"], r["issue"], r.get("actual", r.get("observation")))
+                        for r in csv.DictReader(stream)
+                    )
+
+            require(rows(reference) == rows(current), f"{edition}/{name}: reference snapshot differs")
+        (destination / "csv").mkdir(exist_ok=True)
+        for file in current.glob("*.csv"):
+            copy2(file, destination / "csv" / file.name)
+        if edition == "fixed" and (target / "restart.json").exists():
+            copy2(target / "restart.json", destination / "连续重启验证.json")
+    for name in ("raw.csv", "summary.csv"):
+        path = base / "target/performance" / name
+        if path.exists():
+            (pub / "筛选耗时").mkdir(exist_ok=True)
+            copy2(path, pub / "筛选耗时" / name)
+    pit = base / "target/ant-reports/pit-html"
+    if (pit / "index.html").exists():
+        copytree(pit, pub / "Main变异测试", dirs_exist_ok=True)
+    (pub / "截图").mkdir(exist_ok=True)
+
+
+def assemble(base, fixed, out):
+    for p in (base, fixed):
+        require(
+            p != out and p not in out.parents and out not in p.parents,
+            "Give the output folder its own location outside both project trees",
+        )
+    require(base != fixed, "Supply the baseline and fixed projects separately")
+    if out.exists() and any(out.iterdir()):
+        raise ValueError("Use a new output directory to avoid mixing evidence from different builds.")
+    out.mkdir(parents=True, exist_ok=True)
+    os.environ.update(SEMINAR_BASE=str(base), SEMINAR_FIX=str(fixed), SEMINAR_OUT=str(out))
+    evidence(base, fixed, out)
+    from data_model import load
+
+    snapshot = load()
+    build_materials(snapshot, out)
+    render(snapshot, out)
+    runtime = out / "runtime"
+    runtime.mkdir(exist_ok=True)
+    compile_runtime(base, fixed, runtime)
+    for name, dest in (("start.cmd", "00_现场运行.cmd"), ("start.sh", "00_现场运行.sh")):
+        sep = "\r\n" if name.endswith("cmd") else "\n"
+        (out / dest).write_bytes((HERE / name).read_text(encoding="utf-8").replace("\n", sep).encode("utf-8"))
+    index_public(out)
+    print("Open", out / "00_组合测试查阅.html")
+
+
+if __name__ == "__main__":
+    ap = ArgumentParser()
+    ap.add_argument("--base", type=Path, default=HERE.parent)
+    ap.add_argument("--fixed", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    args = ap.parse_args()
+    assemble(args.base.resolve(), args.fixed.resolve(), args.out.resolve())

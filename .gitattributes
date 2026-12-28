@@ -3,3 +3,8 @@ combinatorial-testing/**/*.py text eol=lf
 src/test/**/*.java text eol=lf
 *.md text eol=lf
 *.xml text eol=lf
+
+seminar-demo/** text=auto eol=lf
+seminar-demo/start.cmd text eol=crlf
+seminar-demo/**/*.woff2 binary
+.impeccable/*.json text eol=lf

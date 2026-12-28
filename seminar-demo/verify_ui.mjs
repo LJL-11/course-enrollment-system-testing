@@ -1,0 +1,372 @@
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright");
+import { pathToFileURL } from "node:url";
+import path from "node:path";
+import fs from "node:fs/promises";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { createInterface } from "node:readline";
+if (!process.argv[2]) throw new Error("Usage: node verify_ui.mjs <classroom folder>");
+const O = path.resolve(process.argv[2]);
+const hub = pathToFileURL(path.join(O, "00_组合测试查阅.html")).href;
+const browser = await chromium.launch({
+  executablePath: process.env.TEST_CHROME || undefined,
+  headless: true,
+  args: ["--disable-background-networking", "--disable-extensions", "--disable-sync", "--no-first-run"],
+});
+const context = await browser.newContext({
+  viewport: { width: 1440, height: 900 },
+  deviceScaleFactor: 1,
+  locale: "zh-CN",
+  reducedMotion: "reduce",
+  acceptDownloads: true,
+});
+const page = await context.newPage(),
+  err = [],
+  network = [];
+page.setDefaultTimeout(5000);
+page.on("pageerror", (e) => {
+  console.log("ERROR", e);
+  err.push(e.message);
+});
+page.on("console", (x) => {
+  if (x.type() === "error") err.push(x.text());
+});
+page.on("request", (r) => {
+  if (!["file:", "data:", "blob:"].includes(new URL(r.url()).protocol) && !r.url().includes("127.0.0.1"))
+    network.push(r.url());
+});
+const wait = (ms) => page.waitForTimeout(ms);
+const click = async (s) => page.locator(s).first().click();
+const nav = async (s) => click('#nav a[href="#' + s + '"]');
+const end = async () => {
+  await browser.close();
+  assert.deepEqual(err, []);
+  assert.deepEqual(network, []);
+};
+const settle = async () => {
+  await page.evaluate(() => document.fonts.ready);
+  await wait(130);
+};
+const open = async (h = hub) => {
+  await page.goto(h);
+  await settle();
+};
+
+const listen = async (out = O) => {
+  const proc = spawn("java", ["-Dfile.encoding=UTF-8", "-jar", "runtime/seminar.jar", "--no-browser"], {
+    cwd: out,
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const lines = createInterface({ input: proc.stdout });
+  proc.stderr.on("data", (b) => console.error(b.toString()));
+  try {
+    for await (const l of lines) {
+      const match = l.match(/http:\/\/127\.0\.0\.1:\d+\//);
+      if (match) return { server: proc, url: match[0] };
+    }
+  } catch (e) {
+    proc.kill();
+    throw e;
+  }
+  throw new Error("no URL");
+};
+let server = null;
+try {
+  await open();
+  let audit = await page.evaluate(() => {
+    let count = 0,
+      idx = 0,
+      links = 0,
+      allPairs = 0,
+      goals = 0,
+      checks = 0;
+    const errors = [];
+    const check = (condition, msg) => {
+      checks++;
+      if (!condition) errors.push(msg);
+    };
+    const hit = (s) => $(s)?.click();
+    check(all.length === 365 && pool.length === 365 && Object.keys(lookup).length === 365, "365 tests");
+    // Capture the real text drawing operation to catch collisions with the ID and view controls.
+    const canvas = $("#cube");
+    const ctx = canvas.getContext("2d");
+    const fillText = ctx.fillText;
+    let badge;
+    ctx.fillText = function (id, x, y, ...args) {
+      badge = { id, x, y };
+      return fillText.call(this, id, x, y, ...args);
+    };
+    for (let mi = 0; mi < data.models.length; mi++) {
+      changeModel(mi);
+      const m = currentModel();
+      const rows = rowsOf(m);
+      if (mi < 2) {
+        hit('[data-action="view"][data-value="cube"]');
+        for (const record of rows) {
+          badge = null;
+          choose(record.id);
+          const top = canvas.getBoundingClientRect().top;
+          check(
+            badge?.id === record.id &&
+              top + badge.y - 12 > $(".space-top").getBoundingClientRect().bottom &&
+              top + badge.y + 12 < $("#legend").getBoundingClientRect().top,
+            "cube ID overlaps other content " + record.id,
+          );
+        }
+        if (mi === 1) ctx.fillText = fillText;
+      }
+      hit('[data-action="view"][data-value="grid"]');
+      check($$("#flat button").length === +m.valid, mi + " grid count");
+      check($$("#samples button").length === +m.selected, mi + " samples count");
+      for (const r of rows) {
+        hit('#flat [data-value="' + r.id + '"]');
+        check(lab.row.id === r.id, r.id + " selection");
+        check(
+          $$("#switches [aria-pressed=true]")
+            .map((b) => b.dataset.val)
+            .join(" ") == r.vector.join(" "),
+          r.id + " control levels",
+        );
+        if (mi <= 1) {
+          const got =
+            $$("#catalog .hit b")
+              .map((el) => el.textContent)
+              .join("、") || "无";
+          check(got === r.actual && got === r.expected, r.id + " result " + got);
+          const flags =
+            catalog
+              .filter((c) => flagsFor(c).every(Boolean))
+              .map((c) => c[0])
+              .join("、") || "无";
+          check(flags === got, "wrong flags " + r.id + " " + flags);
+          const bits = $("#bits").textContent;
+          check(bits === r.factors["编码"], "bits " + r.id);
+        } else {
+          const shown = $$("#catalog .small-compare p:not(.data-caption)");
+          for (const [i, source] of [r.expected, r.actual, r.fixed].entries()) {
+            const value = shown[i].querySelector("span[title]")?.title ?? shown[i].textContent;
+            check(value === source, r.id + " raw output " + i);
+            if (mi === 4) {
+              check(
+                shown[i].textContent.includes(source.slice(source.indexOf("人数"))),
+                r.id + " enrollment counts " + i,
+              );
+              check(
+                shown[i].textContent.startsWith(source.startsWith("Successfully") ? "允许选课" : "拒绝"),
+                r.id + " enrollment decision " + i,
+              );
+            }
+          }
+        }
+        count++;
+      }
+      for (const row of rows) {
+        if (mi === 6 && row.vector[0] === 0) {
+          hit('[data-at="1"][data-val="0"]');
+        }
+        row.vector.forEach((v, i) => hit('[data-at="' + i + '"][data-val="' + v + '"]'));
+        check(sameVector(lab.row.vector, row.vector), "via controls " + row.id);
+      }
+      for (const b of $$("#samples button")) {
+        b.click();
+        check(lab.row.id === b.dataset.q && b.getAttribute("aria-pressed") === "true", b.dataset.q);
+      }
+      setCover(mi);
+      renderCover();
+      check(coverage.full2.size === +m.pairs && coverage.full3.size === +m.hit_triples, "cover totals " + m.model);
+      const names = m.factors.split(" / ");
+      for (let a = 0; a < m.levels.length; a++)
+        for (let b = 0; b < m.levels.length; b++)
+          if (a !== b) {
+            coverage.a = a;
+            coverage.b = b;
+            const temp = document.createElement("div");
+            temp.innerHTML = witnessGrid();
+            for (const el of temp.querySelectorAll(".witness")) {
+              const [x, y] = el
+                .querySelector("b")
+                .textContent.split("/")
+                .map((n) => n.trim());
+              const csv = data.witnesses.find(
+                (w) =>
+                  w.model === m.model &&
+                  names[a < b ? a : b] === w.factor_a &&
+                  names[a < b ? b : a] === w.factor_b &&
+                  w.value_a === (a < b ? x : y) &&
+                  w.value_b === (a < b ? y : x),
+              );
+              const seen = [...el.querySelectorAll("button")].map((b) => b.dataset.value).sort();
+              const expected = csv ? csv.witnesses.split(" ").sort() : [];
+              check(
+                expected.join(",") === seen.join(",") && !!csv !== el.classList.contains("forbidden"),
+                mi + " witness " + a + b + x + y,
+              );
+              if (csv && a < b) allPairs++;
+              idx++;
+            }
+          }
+      coverage.used.clear();
+      coverageValues();
+      check(!coverage.full2.size && !coverage.full3.size && coverage.gains.length === rows.length, mi + " empty");
+      for (const r of coverage.activeList) coverage.used.add(r.id);
+      coverageValues();
+      check(
+        coverage.full2.size === +m.pairs && coverage.full3.size === +m.triples && coverage.gains.length === 0,
+        mi + " full",
+      );
+      if (mi === 1) {
+        setCover(mi);
+        coverageValues();
+        for (const g of data.gains) {
+          const row = coverage.gains.find((r) => r.id === g.id);
+          check(row && row.g3 === Number(g.new_triples), "triples " + g.id);
+          goals++;
+        }
+      }
+    }
+    setCover(1);
+    renderCover();
+    check(coverage.extra === "F30", "default gain F30");
+    hit("#plus");
+    check(coverage.full2.size === 60 && coverage.full3.size === 122, "F30");
+    changeModel(1);
+    lab.view = "cube";
+    renderLab();
+    scene.reset();
+    for (const r of all) {
+      openRecord(r.short);
+      const boxes = $$("#detail .verdict-grid>div p").map((p) => p.textContent);
+      check(
+        boxes.length === 3 && boxes[0] === r.expected && boxes[1] === r.actual && boxes[2] === r.fixed,
+        "dialog " + r.short,
+      );
+      closeDetail();
+      check(members[r.module].name === r.owner, "owner " + r.short);
+      for (const v of ["原版", "修复版"]) {
+        const p = unitPath(v, r.suite);
+        check(!!p, "link " + r.suite);
+        links++;
+      }
+    }
+    for (const m of data.members) {
+      const rows = all.filter((t) => t.module === m.n);
+      check(
+        rows.length === m.tests &&
+          rows.filter((r) => r.status === "失败").length === m.failed &&
+          rows.filter((r) => !r.unit).length === m.cases,
+        "roster " + m.n,
+      );
+      check(
+        m.problems.sort().join() === [...new Set(rows.map((r) => r.bug).filter(Boolean))].sort().join(),
+        "problems " + m.n,
+      );
+    }
+    return { count, idx, allPairs, links, goals, checks, errors };
+  });
+  console.log(JSON.stringify(audit));
+  assert.equal(audit.count, 198);
+  assert.equal(audit.allPairs, 245);
+  assert.deepEqual(audit.errors, []);
+  await click('#samples [data-q="Q06"]');
+  assert.equal(await page.locator("#catalog .hit b").textContent(), "软件测试");
+  await click("#catalog .hit");
+  assert.match(await page.locator("#detailBody").innerText(), /基础知识/);
+  await page.keyboard.press("Escape");
+  await click("#modelChoose");
+  await click('.model-option[data-value="4"]');
+  assert.equal(await page.locator("#rowId strong").textContent(), "EN02");
+  await click('[data-at="0"][data-val="1"]');
+  assert.equal(await page.locator("#rowId strong").textContent(), "EN10");
+  await click('[data-action="to-cover"]');
+  assert.equal(await page.locator("#coverageModel").inputValue(), "4");
+  await page.locator("#coverageModel").selectOption("1");
+  await click("#plus");
+  assert.equal(await page.evaluate(() => coverage.full3.size), 122);
+  await click('[data-action="missing"]');
+  assert.equal(await page.locator(".miss-list>div").count(), 38);
+  await page.keyboard.press("Escape");
+  await click('[data-action="inspect-active"]');
+  assert.equal(await page.locator("#results tbody tr").count(), 7);
+  await click('[data-action="clear-cases"]');
+  assert.equal(await page.evaluate(() => filtered.length), 365);
+  await page.locator("#search").fill("EN02");
+  assert.equal(await page.locator("#results tbody tr").count(), 1);
+  await click("#results .record-link");
+  assert.match(await page.locator("#caption").innerText(), /EN02/);
+  await click('#detail [data-action="bug"]');
+  assert.match(await page.locator("#caption").innerText(), /B08/);
+  await click("#goBack");
+  assert.match(await page.locator("#caption").innerText(), /EN02/);
+  await page.keyboard.press("Escape");
+  await page.locator("#search").fill("");
+  for (const [type, total] of [
+    ["pw", 61],
+    ["valid", 198],
+    ["scenario", 42],
+    ["unit", 115],
+    ["table", 250],
+    ["", 365],
+  ]) {
+    await page.locator("#sourceKind").selectOption(type);
+    assert.equal(await page.evaluate(() => filtered.length), total);
+  }
+  await page.locator("#verdict").selectOption("failed");
+  assert.equal(await page.evaluate(() => filtered.length), 42);
+  const save = page.waitForEvent("download");
+  await click("#exportQuery");
+  const dl = await save;
+  const body = await fs.readFile(await dl.path(), "utf8");
+  assert.ok(body.includes("EN02") && body.includes("CL04") && !body.includes("Q01"));
+  assert.equal(body.trim().split(/\r?\n/).length, 43);
+  await nav("bugs");
+  await page.locator("#basis").selectOption("model");
+  assert.equal(await page.locator(".issue-item").count(), 5);
+  await page.locator("#basis").selectOption("code");
+  assert.equal(await page.locator(".issue-item").count(), 19);
+  await nav("team");
+  await click('.person-button[data-value="01"]');
+  assert.ok((await page.locator("#person").innerText()).includes("B06"));
+  await click('#person [data-action="member-cases"]');
+  assert.equal(await page.evaluate(() => filtered.length), 56);
+  await nav("lab");
+  await click('[data-action="tour"]');
+  for (let i = 0; i < 9; i++) {
+    assert.equal(await page.evaluate(() => tour), i);
+    await page.keyboard.press("ArrowRight");
+  }
+  assert.ok(await page.locator("#tourbar").isHidden());
+  const live = await listen();
+  server = live.server;
+  await open(live.url);
+  await page.locator("#mode.connected").waitFor();
+  await click('[data-action="tour"]');
+  await click('[data-action="end-tour"]');
+  await click("#labRun");
+  await page.locator("#runOutput b.pass").waitFor({ timeout: 30000 });
+  console.log("Live Q01", await page.locator("#runOutput").innerText());
+  await page.keyboard.press("Escape");
+  await click("#modelChoose");
+  await click('[data-action="model"][data-value="4"]');
+  await click("#labRun");
+  await page.locator("#runOutput b.pass").waitFor({ timeout: 30000 });
+  console.log("Live EN02", await page.locator("#runOutput").innerText());
+  await page.keyboard.press("Escape");
+  await open(live.url + "#cases/02-C01");
+  await click("#runButton");
+  await page.locator("#runOutput b.pass").waitFor({ timeout: 30000 });
+  console.log("Live 02-C01", await page.locator("#runOutput").innerText());
+  await page.keyboard.press("Escape");
+  await open(hub + "#cases/EN02");
+  await settle();
+  assert.match(await page.locator("#caption").innerText(), /EN02/);
+  console.log("Browser/UI checks complete");
+} finally {
+  if (server) {
+    server.kill();
+    await once(server, "exit");
+  }
+  await end();
+}

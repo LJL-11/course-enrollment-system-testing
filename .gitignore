@@ -23,3 +23,7 @@ __pycache__/
 *.py[cod]
 /backups/
 /data/*.dat
+
+/.impeccable/questions/
+/.impeccable/review/
+.ruff_cache/

@@ -11,7 +11,21 @@
 >
 > [小组分支和提交流程](CONTRIBUTING.md) · [组合测试材料](combinatorial-testing/)
 
-## 小组快速开始
+## 研讨集成版
+
+**原始业务代码**保留在本地 `test/seminar-integration`，基于 [GitHub 0e98747](https://github.com/LJL-11/course-enrollment-system-testing/tree/0e98747bf543965d30457f0d605f535f740e51a4)。另一份修复工程使用 `fix/seminar-regression`。二者运行相同的 365 项测试，原版 323 项通过、42 项失败，修复版全部通过。严格 Maven 和 Ant 命令会因原版失败返回非零。需要双报告并核对故障时，在原版工程运行下面的命令。
+
+```sh
+python combinatorial-testing/scripts/audit.py
+python combinatorial-testing/scripts/run.py baseline
+```
+
+在修复工程使用 `python combinatorial-testing/scripts/run.py fixed`。复现脚本检查失败编号、断言、观测值和覆盖率会话。各项证据路径和条件见下列文档。
+
+- [测试计划与复现](docs/研讨验收.md) · [需求与约束](docs/需求判定.md) · [分工与数据口径](docs/模块与数据口径.md)
+- [组合输入、生成器与见证](combinatorial-testing/README.md) · [课堂查阅与现场重跑](seminar-demo/README.md)
+
+## 原仓库快速开始
 
 在仓库根目录运行以下命令。首次运行需联网下载依赖。
 

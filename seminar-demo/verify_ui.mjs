@@ -347,6 +347,17 @@ try {
   await page.locator("#basis").selectOption("code");
   assert.equal(await page.locator(".issue-item").count(), 19);
   await nav("team");
+  const reviewLink = page.locator('#team .utilities a');
+  assert.equal(await reviewLink.innerText(), "按分工验收");
+  const [reviewPage] = await Promise.all([page.waitForEvent("popup"), reviewLink.click()]);
+  await reviewPage.waitForLoadState("domcontentloaded");
+  assert.match(await reviewPage.title(), /分工与项目要求核验/);
+  assert.equal(await reviewPage.locator("table").first().locator("tbody tr").count(), 10);
+  const total = reviewPage.locator("table").last().locator("tbody tr").last();
+  assert.deepEqual(await total.locator("td").allTextContents(), ["表驱动总计", "—", "—", "—", "250", "250", "250"]);
+  await reviewPage.getByRole("link", { name: "测试计划", exact: true }).first().click();
+  assert.match(await reviewPage.title(), /在线选课系统组合测试计划/);
+  await reviewPage.close();
   const pitReport = path.join(O, "07_执行证据", "Main变异测试", "index.html");
   const pitAvailable = await fs.stat(pitReport).then(
     (s) => s.isFile(),

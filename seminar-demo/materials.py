@@ -7,6 +7,8 @@ from urllib.parse import quote
 import csv
 import os
 from pathlib import Path
+from shutil import copy2
+from verify_evidence import BALANCE, verify
 from generator_kit import KIT, make_kit
 
 from build_site import HERE, PAGE
@@ -17,6 +19,8 @@ MODEL = "02_模型与判定依据.html"
 ISSUES = "04_问题与复测明细.html"
 CHECK = "05_汇总数据核对.html"
 GUIDE = "01_启动与复现.html"
+PLAN = "09_测试计划.html"
+REVIEW = "10_分工与要求核验.html"
 
 # Report navigation and focal examples. The ten rows correspond to the course handout.
 FOCUS = {
@@ -74,7 +78,9 @@ FOCUS = {
 
 
 def link(url, title, primary=False):
-    return f'<a class="{"main" if primary else ""}" href="{e(quote(url, safe="/#:.()[]_-"))}">{e(title)}</a>'
+    return (
+        f'<a class="{"main" if primary else ""}" href="{e(quote(url, safe="/#:.()[]_-"))}">{e(title)}</a>'
+    )
 
 
 def bar(*items):
@@ -173,7 +179,10 @@ def report_table(data):
         results.append(
             [
                 version,
-                *[sum(int(x[c]) for x in tests) for c in ("tests", "passed", "failed", "errors", "skipped")],
+                *[
+                    sum(int(x[c]) for x in tests)
+                    for c in ("tests", "passed", "failed", "errors", "skipped")
+                ],
                 *measures,
             ]
         )
@@ -185,7 +194,7 @@ def report_table(data):
 def coverage_line():
     return (
         '<p class="note">JaCoCo 统计 com.courseenrollment 和子包。统计包含测试发起的控制台及存取子进程，'
-        "排除测试类、独立演示端和旧版 model 包。两版分母不同。PIT、重启检查、性能测量以及单条现场重跑不并入 JUnit 次数。</p>"
+        "排除测试类、独立演示端和旧版 model 包。两版分母不同。重启检查、性能测量以及单条现场重跑不并入 JUnit 次数。</p>"
     )
 
 
@@ -299,6 +308,7 @@ def member_files(data, out, cases):
             link(stem + ".csv", "本模块全部执行明细"),
             link("../" + PAGE + "#lab/" + focus.split()[0], "在实验页打开示例"),
             link("../" + CHECK, "小组数据核对"),
+            link("../" + REVIEW, "分工与要求核验"),
         )
         body += "<h2>核对要点</h2><p>" + e(m["rule"]) + "</p><p>" + e(discussion) + "</p>"
         if n in ("03", "08"):
@@ -390,7 +400,15 @@ def member_files(data, out, cases):
 
 def page_model(data, out):
     body = """<p class="lead">问题从六项课程筛选条件开始。要让任意两个条件的每种可行取值都出现一次，六条样本已经足够。验证更多条件的共同作用，还要补测。</p>
-    <h2>六位编码的读法</h2>"""
+    <h2>选课系统的测试需求</h2>
+    <p>学生通过菜单或门户查课、选退课、查看成绩和安排学习。管理员维护课程、名额和名单，查询统计报表。系统还需保存账户与选课关系，重启后应能读回。课堂前端负责呈现 Java 测试的输入、实际输出与判定依据。</p>
+    <p>按账户、课程、教学与存取四条业务流程整理 R01 至 R10。需求来自现有接口、菜单行为和组内分工。本页将未明确的业务规则单列为建模约定。</p>"""
+    body += bar(
+        link("#requirements", "十项需求与用例"),
+        link("#conventions", "五项建模约定"),
+        link(PLAN, "测试计划"),
+    )
+    body += "<h2>六位编码的读法</h2>"
     body += table(
         ["位次", "因素", "取 0", "取 1", "核对内容"],
         [
@@ -440,7 +458,7 @@ def page_model(data, out):
     body += "<h2>从 11 个模型核对范围</h2>" + model_table(data)
     body += "<p>各模型分别统计，避免把不同模块的“0”和“1”当成同一取值。11 个模型的原始输入共 202 条。作业中排除未提交却已批改的 4 种状态，剩 198 条有效输入。抽样保留 61 条，覆盖全部 245 个可行取值对。这个缩减率只比较选择规模，实验仍执行了全量复核。</p>"
     body += "<p>至多 16 个有效输入的普通模型从取值对给出的下界逐级搜索，学习计划模型逐次增加覆盖最多未覆盖取值对的输入。口令也使用平衡列。这里只对六因素筛选给出了最少六行的证明。</p>"
-    body += "<h2>判定规则与责任模块</h2>"
+    body += '<h2 id="requirements">判定规则与责任模块</h2>'
     body += table(
         ["需求", "模块", "判定依据", "用例范围"],
         [
@@ -449,7 +467,7 @@ def page_model(data, out):
         ],
     )
     body += '<p class="note">CL02、CL03、CL04、CL05 是 Main 控制台跨模块检查，需求分别归 R02、R04、R08、R08。原版的 CLI、Java API 和测试夹具区别记录，未通过模拟网页输入代替接口调用。</p>'
-    body += "<h2>需要和组内说明的五项建模约定</h2>"
+    body += '<h2 id="conventions">需要和组内说明的五项建模约定</h2>'
     body += table(
         ["编号", "观察到的问题", "采用的判定与修复"],
         [
@@ -458,7 +476,7 @@ def page_model(data, out):
             if b["basis"] == "建模约定"
         ],
     )
-    write_page(out / MODEL, "组合模型与判定依据", body)
+    write_page(out / MODEL, "测试需求、组合模型与判定依据", body)
 
 
 def page_issues(data, out, cases):
@@ -508,6 +526,7 @@ def page_issues(data, out, cases):
 
 def page_check(data, out):
     body = '<p class="lead">本页按原版业务代码和独立修复版列出相同测试集的统计。结果可从两套 JUnit 与 JaCoCo 报告复核。</p>'
+    body += bar(link(REVIEW, "按分工核对生成与执行"), link(PLAN, "测试计划"))
     body += "<h2>执行与覆盖率</h2>" + report_table(data) + coverage_line() + report_links()
     body += """<h2>区分三个统计范围</h2>
     <ul>
@@ -583,6 +602,8 @@ def page_guide(data, out):
     body = """<p class="lead">先完整解压项目。课堂讲解从“组合实验”进入，核对用例与资料从“分工与证据”进入。仅浏览数据无需联网。</p>"""
     body += bar(
         link(PAGE, "打开组合实验", True),
+        link(REVIEW, "按分工验收"),
+        link(PLAN, "测试计划"),
         link(PAGE + "#team", "分工与证据"),
         link(CHECK, "汇总数字"),
         link(ISSUES, "问题复测"),
@@ -652,12 +673,265 @@ python combinatorial-testing/scripts/run.py fixed</pre>
 
 
 def build_materials(data, out):
-    make_kit(data, Path(os.environ.get("SEMINAR_BASE", HERE.parent)), out, csv_export)
+    base = Path(os.environ.get("SEMINAR_BASE", HERE.parent))
+    totals = None
+    if (out / EVIDENCE / "原版/public-xml").is_dir():
+        totals = verify(out, base / "combinatorial-testing/cases")
+        csv_export(out / EVIDENCE / BALANCE, list(totals[0]), (row.values() for row in totals))
+        (out / "runtime").mkdir(exist_ok=True)
+        copy2(HERE / "verify_evidence.py", out / "runtime/verify_evidence.py")
+    make_kit(data, base, out, csv_export)
     cases = derive(data)
     member_files(data, out, cases)
     page_model(data, out)
     page_issues(data, out, cases)
     page_check(data, out)
+    page_plan(data, out)
+    page_review(data, out, totals)
     page_guide(data, out)
     for t in data["tests"]:
         del t["record"]
+
+
+def page_plan(data, out):
+    body = """<p class="lead">在相同的输入和断言下比较原始业务代码与修复版。两两抽样能节省多少次执行？哪些错误仍需通过全组合或边界用例才能发现？</p>"""
+    body += bar(
+        link(MODEL + "#requirements", "R01–R10 需求", True),
+        link(REVIEW, "责任与核验清单"),
+        link(GUIDE, "运行方法"),
+    )
+    body += "<h2>对象与环境</h2>"
+    body += dl(
+        [
+            (
+                "测试对象",
+                "在线选课系统的 Java 菜单、服务接口和状态变更。基线 0e98747 保持业务代码不变，修复版基于 fd8d4b8。两版按测试编号、类名与方法名一一对应。",
+            ),
+            (
+                "测试数据",
+                "使用固定的五门课程与合成账号。班级、名单、时刻、学分和成绩在用例中设定。控制台和文件读写在独立临时目录运行。",
+            ),
+            (
+                "复现环境",
+                "JDK 17 或 21、Maven 3.8 及以上、Ant 1.10 和 Python 3.10 及以上。使用 JUnit 5、JaCoCo 与 UTF-8。课堂查阅无需构建工具。",
+            ),
+            (
+                "范围限制",
+                "仅评估单机选课功能、接口、数据状态与筛选耗时。未覆盖线上并发、网络延迟、生产部署或旧数据迁移。",
+            ),
+        ]
+    )
+    body += "<h2>测试设计与执行顺序</h2>"
+    body += table(
+        ["阶段", "执行方法", "交付与判断"],
+        [
+            (
+                "需求评审",
+                "逐项核对角色、前置状态、输入、返回值与副作用。约束排除未提交却已批改的作业状态。",
+                link(MODEL + "#conventions", "五项约定") + "单独记录。若规则改变，同步调整预期并重跑。",
+            ),
+            (
+                "组合设计",
+                "在 11 个模型中分别枚举合法输入，先选两两样本，再以独立程序投影所有可行取值对。",
+                "每对至少有一条合法用例可作见证。样本缩减率的分母取同约束下的有效输入数。",
+            ),
+            (
+                "单元与接口",
+                "调用 Java 方法进行参数化测试。三因素与六因素筛选分别执行抽样和全量，比较全部命中课程。",
+                "逐条比对预期与实测。选课同步核对人数、余量、名单和课表。绩点与时长另行手算。",
+            ),
+            (
+                "功能与状态",
+                "在菜单与门户重复相同的选课请求，检查登录、退选、恢复和重启后的数据。",
+                "同一操作的不同入口应保持一致。一次拒绝不得改变已有数据。",
+            ),
+            (
+                "测量与评估",
+                "用 JaCoCo 汇总行、分支等覆盖。独立测量 Q01、Q06 在 100、1,000、10,000 门课程下的筛选耗时。",
+                "各组预热 30 次，采样 101 次，报告 P50 和 P95。性能数据仅作同机参照。",
+            ),
+            (
+                "修复与回归",
+                "将原版失败按主要原因分组，保留输入与定位。只在独立分支修复业务代码，以相同断言复测。",
+                link(ISSUES, "逐项核对缺陷") + "，再检查 9 轮连续启动后的选课、退课和新增课程状态。",
+            ),
+        ],
+    )
+    body += '<section class="plan-follow"><h2>开始、暂停与结束条件</h2>'
+    body += """<ul>
+    <li><strong>开始前</strong>　确认业务基线、两版测试源码和用例文件，重生成并核对输入与见证。每次从干净的构建目录开始。</li>
+    <li><strong>暂停复核</strong>　若遇到缺失或重复编号、未覆盖的可行取值对、异常或跳过、原始报告和汇总不符，先保留日志，定位环境与输入差异后重跑。业务断言失败单独登记。</li>
+    <li><strong>基线完成</strong>　全部用例有结果，失败有稳定的复现步骤、预期、实测和归因。严格测试命令遇到失败必须返回非零。</li>
+    <li><strong>回归完成</strong>　修复版执行全部相同测试，失败、错误和跳过均为零，重启检查通过。行覆盖和分支覆盖按各自版本的分母列报。</li></ul>"""
+    body += "<h2>人员与交接</h2><p>每项任务对应分工表中的核对材料。按执行测试的类统计工作范围，不按失败数分配贡献。</p>"
+    body += table(
+        ["环节", "分工", "核对材料"],
+        [
+            (
+                "主题与汇总",
+                "付嘉一、邬昊文",
+                "口令规则、课堂演示数据和项目测试范围。组长另行汇总成员报告与贡献说明。",
+            ),
+            (
+                "主案例",
+                "周涛、隋咏轩",
+                "先核对输入约束、生成器、样本和见证，再复核完整命中集合、样本与全量执行数。",
+            ),
+            (
+                "选课与容量",
+                "资丰瑞、李亦航",
+                "冲突、重复和满员的步骤与反馈，两种入口及最后一席的状态对照。",
+            ),
+            ("教学数据", "龚浩天、郑俊晖、邓镏坦", "加权绩点的手算、作业状态表、日期范围与学习分钟数。"),
+            ("执行评估", "邬至涛", "两套 JUnit 与 JaCoCo 报告、统计范围及截图。"),
+        ],
+    )
+    body += "<h2>风险与判定边界</h2><p>两两覆盖无法保证每个三因素交互都经过验证。通过全量复核和补测发现遗漏。以 EN02、EN10 检查入口差异，以 WK07、WK19 检查时间窗口。测试日期以运行机器的本地日期为准。已知异常行为和建模约定分别说明。</p></section>"
+    body += bar(link(REVIEW, "查看实际执行与分工材料", True), link(CHECK, "对照两版报告"))
+    write_page(out / PLAN, "在线选课系统组合测试计划", body)
+
+
+# Order and responsibilities follow the classroom handout. The numbers remain
+# the repository module numbers so their links also work outside this page.
+ASSIGNMENT = [
+    ("01", "密码组合与组长汇总", "对照缺少特殊字符和五项均满足的口令。项目数字可供汇总。", "PW31 PW32"),
+    ("02", "汇报数据与身份认证", "核对两部分汇报的统计来源。区分同姓与重复邮箱。", "ID02 ID03"),
+    ("03", "课程筛选主案例", "筛选条件、全量与样本的数量、完整命中结果和执行截图。", "Q01 Q06 F09"),
+    ("08", "组合用例生成", "独立生成脚本、输入表、见证与 82 条筛选执行对照。", "P03 Q06"),
+    (
+        "04",
+        "满员、重复与时间冲突",
+        "按相同前置状态切换入口，核对提示、人数和本人记录。",
+        "EN02 EN10 EN03 EN05",
+    ),
+    ("05", "加权绩点", "手算两门课的学分加权平均，退课后再核算。", "GP05 GPX4"),
+    ("06", "作业状态", "对照未提交、已提交、已批改的状态与待办、得分和进度。", "AS01 AS05 AS10"),
+    ("07", "单元测试与覆盖率", "按包说明行与分支覆盖，汇总 JUnit 通过、失败及报告截图。", "RP09"),
+    ("09", "容量与余量", "对比剩余一个名额和满员的操作前后人数、余量及提示。", "CP05 CP06"),
+    ("10", "学习时长与日期", "对照七天窗口、零点及 30、90 分钟两种时长。", "WK07 WK08 WK19"),
+]
+
+
+def page_review(data, out, totals):
+    body = """<p class="lead">按课堂分工表查找个人材料。点击姓名查看对照表与截图，点击编号查看条件、预期、实测和修复版断言。</p>"""
+    body += bar(
+        link("#counts", "生成与执行对照", True),
+        link(PLAN, "测试计划"),
+        link(MODEL + "#requirements", "测试需求"),
+        link(ISSUES, "问题明细"),
+        link(CHECK, "汇总数据"),
+    )
+    people = {m["n"]: m for m in data["members"]}
+    assert len(people) == len(ASSIGNMENT) == len(data["members"]) == 10
+    assert set(people) == {r[0] for r in ASSIGNMENT}
+    cases = {r["id"]: r for r in data["tests"]}
+    items = []
+    for n, role, deliverable, refs in ASSIGNMENT:
+        m = people[n]
+        path = ROLE + "/" + n + "_" + m["name"]
+        assert (out / (path + ".html")).is_file() and (out / (path + ".csv")).is_file()
+        assert all(
+            cases[k]["module"] == n or n == "08" and cases[k]["module"] == "03" for k in refs.split()
+        )
+        links = "　".join(link(PAGE + "#cases/" + k, k) for k in refs.split())
+        if n == "07":
+            links = link(CHECK, "全组覆盖率") + "　" + links
+        if n == "08":
+            links = link(KIT, "生成脚本与表") + "　" + links
+        if n == "02":
+            links = link(CHECK, "数字来源") + "　" + links
+        items.append(
+            (
+                link(path + ".html", m["name"]),
+                role,
+                deliverable,
+                links,
+                link(path + ".csv", str(m["tests"]) + " 项"),
+            )
+        )
+    body += table(["材料", "分工内容", "核对重点", "示例与证据", "明细"], items)
+    body += """<p class="note">周涛、隋咏轩共同核对的筛选实例按测试类归入课程管理。明细数按测试类归属统计，贡献由组内据实说明。PPT 另行制作，个人报告由组员确认，组长合并最终报告。</p>"""
+    body += "<h2>仓库要求与过程材料</h2>"
+    body += table(
+        ["核验项", "在项目中的位置", "复核方式"],
+        [
+            (
+                "保留业务基线",
+                "原版业务代码来自 0e98747，修复版单独保存。",
+                "对照源码包中的 src/main。修复补丁只涉及 9 个业务文件。",
+            ),
+            (
+                "按模块测试",
+                "10 个本地测试分支，12 个测试类位于 src/test/java/com/courseenrollment。",
+                "两版使用同一组测试及输入。比对完整编号、测试类和方法名。",
+            ),
+            (
+                "组合设计",
+                "combinatorial-testing 下的 scripts、cases、analysis 和 results。",
+                "用 Python 生成并独立核对取值对，再对照 JUnit 实际执行数。",
+            ),
+            (
+                "过程记录",
+                link(MODEL, "需求与约束")
+                + "、"
+                + link(PLAN, "测试计划")
+                + "、"
+                + link(ISSUES, "问题复测")
+                + "和"
+                + link(CHECK, "执行数据")
+                + "。",
+                "按需求编号查用例，再由测试编号定位执行证据和问题单。",
+            ),
+        ],
+    )
+    body += '<p class="note">材料范围以分工表、课程研讨说明和仓库 README、CONTRIBUTING 及组合测试目录说明为依据。课堂专题为组合测试，主案例为课程高级筛选。</p>'
+    body += '<h2 class="new-sheet" id="counts">从有效输入到执行记录</h2>'
+    body += """<p>六因素筛选从 64 种有效输入中选出 6 条，覆盖 60 个可行取值对，缩减率为 90.625%。为检验抽样效果，保留 64 条全量结果，并用 Q01 至 Q06 另行执行一次，因此每版有 70 条记录。</p>"""
+    if totals is not None:
+        stats = {r["模型或场景"]: r for r in totals if r["有效全量"]}
+        details = []
+        keys = ("有效全量", "两两样本", "另跑样本", "生成条数", "原版执行", "修复版执行")
+        for model in data["models"]:
+            r = stats[model["model"]]
+            assert int(model["selected"]) == r["两两样本"]
+            assert int(model["valid"]) == r["有效全量"]
+            assert model["sampleFailed"] == r["原版样本失败"]
+            details.append((e(model["model"]), *(r[k] for k in keys)))
+        details.append(("<strong>模型合计</strong>", *(sum(r[k] for r in stats.values()) for k in keys)))
+        details.append(
+            ("补充场景", "—", "—", "—", *(sum(r[k] for r in totals if r["补充场景"]) for k in keys[3:]))
+        )
+        details.append(
+            ("<strong>表驱动总计</strong>", "—", "—", "—", *(sum(r[k] for r in totals) for k in keys[3:]))
+        )
+        body += table(
+            ["模型", "有效输入", "两两样本", "另跑样本", "生成", "原版执行", "修复版执行"], details
+        )
+        body += """<p>198 条有效输入中选出 61 条两两样本。仅筛选的 10 条样本另跑，其他 51 条直接采用同一编号的全量结果。198 ＋ 10 ＋ 42 条补充场景 ＝ 250 条表驱动记录。再加 115 项直接断言，每版各执行 365 项。</p>
+        <p><strong>核验依据</strong>　生成数按 12 张输入表的唯一编号统计，执行数从两版 JUnit XML 实际记录中读取。每版 250 条表驱动记录均匹配，原版其中 35 条失败。直接断言另有 7 项失败。两版都没有错误或跳过。</p>"""
+        body += bar(
+            link(EVIDENCE + "/" + BALANCE, "生成与执行明细 CSV", True),
+            link(EVIDENCE + "/原版/csv/observations.csv", "原版实测"),
+            link(EVIDENCE + "/修复版/csv/observations.csv", "修复版实测"),
+            link(KIT, "独立生成与验算"),
+        )
+    else:
+        body += (
+            "<p>当前仅装入结果快照，未提供两版原始 XML，无法核验执行明细。请从两份 Ant 输出重新组装。</p>"
+        )
+    body += """<h2>组合覆盖与失败复测</h2>
+    <p>11 个模型的 245 个可行取值对均有样本覆盖。六因素筛选的三元覆盖为 110/160。选课规则的 5 条两两样本都通过，16 条全量复核却发现一次错误放行。对照 EN02 和 EN10 可直接检验不同入口处理同一冲突的差异。</p>"""
+    body += bar(
+        link(PAGE + "#cover", "覆盖分析"),
+        link(PAGE + "#lab/EN02", "学生菜单"),
+        link(PAGE + "#lab/EN10", "门户"),
+        link(ISSUES + "#B08", "B08 复测依据"),
+    )
+    body += (
+        "<p>原版共 42 项断言失败，按主要原因归为 24 组。19 组依据实现和数据一致性判定，5 组依赖建模约定。组内若调整这些约定，须更新对应预期后重新验证。</p>"
+        + report_links()
+    )
+    if totals is not None:
+        body += """<h2>离线复核</h2><p>在解压目录中运行下列命令。仅需 Python 3.10 及以上。脚本比对两版原始 XML、输入表、汇总 CSV、问题编号及覆盖率，仅读取现有文件。需要重新执行 Java 测试时，请按启动与复现页操作。</p>
+        <pre>python runtime/verify_evidence.py</pre>"""
+    write_page(out / REVIEW, "分工与项目要求核验", body)

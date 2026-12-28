@@ -11,6 +11,10 @@
 >
 > [小组分支和提交流程](CONTRIBUTING.md) · [组合测试材料](combinatorial-testing/)
 
+## 课程筛选主案例（隋咏轩、周涛）
+
+完整研讨设计、组合用例、执行结果、扩展分析和复现方法见[课程筛选组合测试 README](combinatorial-testing/results/README.md)。
+
 ## 小组快速开始
 
 在仓库根目录运行以下命令。首次运行需联网下载依赖。

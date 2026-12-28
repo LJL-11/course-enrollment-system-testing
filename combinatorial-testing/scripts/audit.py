@@ -1,4 +1,5 @@
 """Second implementation: audit the exported CSVs, not the generator's internal tuples."""
+import argparse
 import csv
 import itertools as it
 from pathlib import Path
@@ -118,18 +119,21 @@ def audit(base=ROOT):
     return items
 
 
-def reproducible():
+def reproducible(base=ROOT):
     from generate import generate
     with TemporaryDirectory() as temp:
         test = Path(temp)
         generate(test)
         for folder in ("cases", "analysis"):
-            a = {p.name: p.read_text(encoding="utf-8-sig") for p in (ROOT/folder).glob("*.csv")}
+            a = {p.name: p.read_text(encoding="utf-8-sig") for p in (base/folder).glob("*.csv")}
             b = {p.name: p.read_text(encoding="utf-8-sig") for p in (test/folder).glob("*.csv")}
             require(a == b, f"{folder} exports do not match the generator")
     print("Fresh CSV exports match all tracked input and analysis files")
 
 
 if __name__ == "__main__":
-    audit()
-    reproducible()
+    parser = argparse.ArgumentParser(description="Check the pairing and inputs from an exported data directory")
+    parser.add_argument("--source", type=Path, default=ROOT, help="Directory with cases/ and analysis/")
+    inputs = parser.parse_args().source.resolve()
+    audit(inputs)
+    reproducible(inputs)

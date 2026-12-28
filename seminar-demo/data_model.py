@@ -437,7 +437,9 @@ def mutation_info(root):
         "total": len(events),
         "detected": detected,
         "survivors": survivors,
-        "summary": f"Main 与 MainTest 的独立实验共生成 {len(events)} 个变异体，其中"
+        "summary": "这是仓库提供的可选实验。PIT 每次改动 Main 中一处代码，用 MainTest 检查测试能否发现变化。"
+        + "变异体是代码版本，不计入 198 条有效输入、245 个取值对或 365 项 JUnit 测试。"
+        + f"本轮共生成 {len(events)} 个变异体，其中"
         + "、".join(known)
         + f"。PIT 按检出标记统计，含超时在内共检出 {detected} 个。此结果只适用于本轮 Main 实验。",
     }

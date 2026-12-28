@@ -347,6 +347,28 @@ try {
   await page.locator("#basis").selectOption("code");
   assert.equal(await page.locator(".issue-item").count(), 19);
   await nav("team");
+  const pitReport = path.join(O, "07_执行证据", "Main变异测试", "index.html");
+  const pitAvailable = await fs.stat(pitReport).then(
+    (s) => s.isFile(),
+    (e) => {
+      if (e.code === "ENOENT") return false;
+      throw e;
+    },
+  );
+  assert.equal(await page.locator('[data-action="pit"]').count(), Number(pitAvailable));
+  if (pitAvailable) {
+    await click('[data-action="pit"]');
+    assert.match(await page.locator("#caption").innerText(), /可选/);
+    const mutation = await page.evaluate(() => data.pit);
+    if (mutation) {
+      const notes = await page.locator("#detailBody").innerText();
+      assert.ok(notes.includes("不计入 198 条有效输入"));
+      assert.ok(notes.includes("共生成 " + mutation.total + " 个变异体"));
+      assert.ok(notes.includes("共检出 " + mutation.detected + " 个"));
+      assert.equal(await page.locator("#detailBody h4").count(), mutation.survivors.length);
+    }
+    await page.keyboard.press("Escape");
+  }
   await click('[data-action="classcov"]');
   assert.equal(await page.locator("#detail .covtable tbody tr").count(), 49);
   await page.keyboard.press("Escape");

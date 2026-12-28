@@ -1,6 +1,8 @@
 """Load the two immutable snapshots, attach model inputs and validate the evidence joins."""
 
 import csv
+from collections import Counter
+from xml.etree import ElementTree as ET
 import json
 import os
 from pathlib import Path
@@ -395,6 +397,52 @@ for k in JUNIT[0]:
     assert JUNIT[0][k]["method"] == JUNIT[1][k]["method"]
 
 
+def mutation_info(root):
+    """Read the current PIT run. Timeouts and survivors can change between machines."""
+    directory = root / "07_执行证据/Main变异测试"
+    if not (directory / "index.html").is_file():
+        return None
+    xml = directory / "mutations.xml"
+    if not xml.is_file():
+        return None
+    events = ET.parse(xml).findall("mutation")
+    if not events or any(n.findtext("mutatedClass") != "com.courseenrollment.Main" for n in events):
+        raise ValueError("PIT evidence must come from the Main-only experiment")
+    counts = Counter(x.get("status") for x in events)
+    statuses = {"KILLED": "被测试杀死", "TIMED_OUT": "超时", "SURVIVED": "存活", "NO_COVERAGE": "未覆盖"}
+    known = [f"{counts[s]} 个{label}" for s, label in statuses.items()]
+    other = len(events) - sum(counts[s] for s in statuses)
+    if other:
+        known.append(f"{other} 个其他状态")
+    detected = sum(x.get("detected") == "true" for x in events)
+    if f"{detected}/{len(events)}" not in (directory / "index.html").read_text(encoding="utf-8"):
+        raise ValueError("PIT HTML and XML disagree about the number of detections")
+    explanations = {
+        "Replaced double multiplication with division": "乘法改为除法。检查学号格式无法区分生成值是否退化。可固定随机输入，核对对应学号。",
+        "changed conditional boundary": "比较符号的边界发生变化。应在可控时钟下复核恰好到达超时阈值的情形。",
+    }
+    survivors = []
+    for x in events:
+        if x.get("status") == "SURVIVED":
+            desc = x.findtext("description") or ""
+            survivors.append(
+                {
+                    "line": x.findtext("lineNumber"),
+                    "method": x.findtext("mutatedMethod"),
+                    "description": desc,
+                    "note": explanations.get(desc, desc),
+                }
+            )
+    return {
+        "total": len(events),
+        "detected": detected,
+        "survivors": survivors,
+        "summary": f"Main 与 MainTest 的独立实验共生成 {len(events)} 个变异体，其中"
+        + "、".join(known)
+        + f"。PIT 按检出标记统计，含超时在内共检出 {detected} 个。此结果只适用于本轮 Main 实验。",
+    }
+
+
 def load():
     if not __debug__:
         raise RuntimeError("Do not skip the evidence checks with python -O")
@@ -438,6 +486,7 @@ def load():
         coverage=COV,
         units=SUITES,
         bench=PERF,
+        pit=mutation_info(OUT),
         witnesses=WIT,
         gains=GAIN,
         repo=REPO,

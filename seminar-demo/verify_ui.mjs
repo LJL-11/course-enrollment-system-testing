@@ -264,6 +264,26 @@ try {
         "problems " + m.n,
       );
     }
+    for (const scope of ["report", "package", "class"]) {
+      const host = document.createElement("div");
+      host.innerHTML = coverageTable(scope);
+      const rows = Array.from(host.querySelectorAll("tbody tr"));
+      const expected = data.coverage.flatMap((all, version) =>
+        all.filter((r) => r.scope === scope).map((r) => [version, r]),
+      );
+      check(rows.length === expected.length, "coverage rows " + scope);
+      for (const [version, r] of expected) {
+        const found = rows.filter((el) => el.dataset.edition === String(version) && el.dataset.object === r.name);
+        check(found.length === 1, "coverage row " + version + " " + r.name);
+        const totals = Array.from(found[0]?.querySelectorAll("small") ?? [], (cell) => cell.textContent);
+        check(
+          ["line", "branch", "instruction", "method", "class"].every(
+            (k, n) => totals[n] === r[k + "_covered"] + "/" + r[k + "_total"],
+          ),
+          "coverage counts " + version + " " + r.name,
+        );
+      }
+    }
     return { count, idx, allPairs, links, goals, checks, errors };
   });
   console.log(JSON.stringify(audit));
@@ -327,6 +347,9 @@ try {
   await page.locator("#basis").selectOption("code");
   assert.equal(await page.locator(".issue-item").count(), 19);
   await nav("team");
+  await click('[data-action="classcov"]');
+  assert.equal(await page.locator("#detail .covtable tbody tr").count(), 49);
+  await page.keyboard.press("Escape");
   await click('.person-button[data-value="01"]');
   assert.ok((await page.locator("#person").innerText()).includes("B06"));
   await click('#person [data-action="member-cases"]');

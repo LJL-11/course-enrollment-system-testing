@@ -5,6 +5,9 @@ from __future__ import annotations
 from html import escape as e
 from urllib.parse import quote
 import csv
+import os
+from pathlib import Path
+from generator_kit import KIT, make_kit
 
 from build_site import HERE, PAGE
 
@@ -302,12 +305,14 @@ def member_files(data, out, cases):
             body += "<h2>课程筛选的两组实验</h2>" + model_table(data, True)
             body += "<p>3 因素版单独执行 4 条抽样和 8 条全量。6 因素版单独执行 6 条抽样和 64 条全量，两轮共 82 条，另有 4 条接口补充场景。六因素的精确缩减率是 90.625%。</p>"
             body += bar(
-                link("../" + MODEL, "因素、约束与抽样方法"), link("../" + PAGE + "#cover", "交互核对取值对")
+                link("../" + MODEL, "因素、约束与抽样方法"),
+                link("../" + PAGE + "#cover", "交互核对取值对"),
+                link("../" + KIT, "下载生成脚本与课程筛选表"),
             )
         if n in ("07", "01", "02"):
             body += "<h2>小组测试数据</h2>" + report_table(data) + coverage_line() + report_links("../")
         if n == "08":
-            body += "<h3>重新生成与验算</h3><pre>python combinatorial-testing/scripts/generate.py --out target/generated\npython combinatorial-testing/scripts/audit.py</pre>"
+            body += "<h3>重新生成与验算</h3><pre>python combinatorial-testing/scripts/generate.py --out target/generated\npython combinatorial-testing/scripts/audit.py --source target/generated</pre>"
             body += "<p>在源代码根目录运行。导出文件分 cases、analysis 两组。analysis/witnesses.csv 列出 245 个可行二元取值对的全部见证。两组筛选数据在 filter3.csv 与 filter6.csv。</p>"
         if n == "04":
             body += (
@@ -365,10 +370,10 @@ def member_files(data, out, cases):
         picks = {
             "01": ("06", "07", "08", "09"),
             "02": ("01", "02", "03", "04", "05", "06", "07", "08", "09"),
-            "03": ("01", "02", "03"),
+            "03": ("01", "02", "03", "11", "12", "20"),
             "04": ("04", "05"),
             "07": ("06", "07", "08", "09", "10"),
-            "08": ("03",),
+            "08": ("03", "12"),
         }
         body += bar(
             *(
@@ -542,7 +547,17 @@ def page_check(data, out):
     )
     body += "<h2>独立实验</h2>"
     if (out / EVIDENCE / "Main变异测试/index.html").exists():
-        body += "<p>Main 与 MainTest 的 PIT 实验产生 198 个变异体。25 个被杀死、2 个超时、2 个存活、169 个未覆盖。PIT 将超时计入检出，故检出数为 27。此处不代表全项目变异得分。</p>"
+        if pit := data.get("pit"):
+            body += "<p>" + e(pit["summary"]) + "</p>"
+            if pit["survivors"]:
+                body += table(
+                    ["存活位置", "变异操作", "可补充的检查"],
+                    [
+                        (e(x["method"]) + " 第 " + e(x["line"]) + " 行", e(x["description"]), e(x["note"]))
+                        for x in pit["survivors"]
+                    ],
+                )
+            body += "<p>存活意味着当前范围内的测试没能区分该变异。这里列出的补充检查不计入本轮执行数。</p>"
         body += bar(link(EVIDENCE + "/Main变异测试/index.html", "PIT 原始报告"))
     if data["bench"]:
         body += "<p>筛选接口用 3 个课程规模、2 条输入分别预热 30 次后采集 101 次，共 606 次计时。报告为毫秒，限该次操作环境，未测并发请求和网络开销。</p>"
@@ -633,6 +648,7 @@ python combinatorial-testing/scripts/run.py fixed</pre>
 
 
 def build_materials(data, out):
+    make_kit(data, Path(os.environ.get("SEMINAR_BASE", HERE.parent)), out, csv_export)
     cases = derive(data)
     member_files(data, out, cases)
     page_model(data, out)

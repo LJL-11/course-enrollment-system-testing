@@ -126,10 +126,15 @@ on("export-bugs", () => {
   ]);
 });
 function coverageTable(mode = "report") {
-  const rows = data.coverage[0].map((o, i) => [o, data.coverage[1][i]]).filter(([r]) => r.scope === mode);
+  // A repair can add an interface or remove a class. CSV row order is not a join key.
+  const index = data.coverage.map(
+    (edition) => new Map(edition.filter((r) => r.scope === mode).map((r) => [r.name, r])),
+  );
+  const names = [...new Set(index.flatMap((edition) => [...edition.keys()]))].sort();
+  const rows = names.map((name) => index.map((edition) => edition.get(name)));
   const count = (r, k) =>
     `<b>${+r[k + "_total"] ? ((100 * r[k + "_covered"]) / r[k + "_total"]).toFixed(2) + "%" : "—"}</b> <small>${r[k + "_covered"]}/${r[k + "_total"]}</small>`;
-  return `<div class="table-wrap" tabindex="0" role="region" aria-label="JaCoCo 覆盖率明细"><table class="table covtable"><thead><tr><th>${mode === "report" ? "版本" : "范围"}</th><th>行覆盖</th><th>分支覆盖</th><th>指令覆盖</th><th>方法覆盖</th><th>类覆盖</th></tr></thead><tbody>${rows.map((pair) => pair.map((r, i) => `<tr><td>${mode === "report" ? "" : esc(r.name) + " · "}${i ? "修复版" : "原版"}</td>${["line", "branch", "instruction", "method", "class"].map((k) => "<td>" + count(r, k) + "</td>").join("")}</tr>`).join("")).join("")}</tbody></table></div>`;
+  return `<div class="table-wrap" tabindex="0" role="region" aria-label="JaCoCo 覆盖率明细"><table class="table covtable"><thead><tr><th>${mode === "report" ? "版本" : "范围"}</th><th>行覆盖</th><th>分支覆盖</th><th>指令覆盖</th><th>方法覆盖</th><th>类覆盖</th></tr></thead><tbody>${rows.map((pair) => pair.map((r, i) => (!r ? "" : `<tr data-edition="${i}" data-object="${esc(r.name)}"><td>${mode === "report" ? "" : esc(r.name) + " · "}${i ? "修复版" : "原版"}</td>${["line", "branch", "instruction", "method", "class"].map((k) => "<td>" + count(r, k) + "</td>").join("")}</tr>`)).join("")).join("")}</tbody></table></div>`;
 }
 function renderMember() {
   const m = members[teamMember],
@@ -207,8 +212,8 @@ on("role-export", (n) =>
 );
 on("classcov", () =>
   showDetail(
-    "各类的覆盖范围",
-    `<p class="desc">同名行相邻排列。分支总数为 0 的类用横线标记。</p>${coverageTable("class")}`,
+    "包与类的覆盖范围",
+    `<p class="desc">按对象全名对照原版和修复版。只在其中一版存在的对象单独列出。分母为 0 时显示横线。各层级独立统计。</p><h3>包覆盖率</h3>${coverageTable("package")}<h3>类覆盖率</h3>${coverageTable("class")}`,
   ),
 );
 on("benchmark", () =>
@@ -223,8 +228,8 @@ on("benchmark", () =>
 on("pit", () =>
   showDetail(
     "Main 变异测试",
-    `<p>仅针对原版 Main 和 MainTest 的独立实验。198 个变异体中，25 个被杀死，2 个超时，2 个存活，169 个未覆盖。PIT 把超时计入检出，因此报告显示 27 个检出。</p>
-    <p class="desc">这里的测试范围小于完整 JUnit 集合，不能把这个比率当作全项目变异得分。</p>
+    `<p>${esc(data.pit?.summary ?? "本轮只对 Main 和 MainTest 做变异测试。请查阅原始报告。")}</p>
+    ${data.pit?.survivors.length ? "<h3>存活变异体</h3>" + data.pit.survivors.map((x) => `<h4>${esc(x.method)} · 第 ${esc(x.line)} 行</h4><p>${esc(x.note)}</p>`).join("") + "<p class='desc'>这些变异未被当前测试区分。建议的补充检查不计入本轮 365 项测试。</p>" : ""}
     ${link("07_执行证据/Main变异测试/index.html", "打开 PIT 原始报告")}`,
   ),
 );

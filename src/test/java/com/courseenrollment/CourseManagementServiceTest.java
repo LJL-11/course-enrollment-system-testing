@@ -41,7 +41,17 @@ class CourseManagementServiceTest {
     }
 
     static Stream<Row> cases() throws IOException {
-        return Stream.concat(CaseBook.rows("filter3", "filter6"), CaseBook.probes("FL[0-9]+"));
+        String group = System.getProperty("course.filter.group", "all");
+        Stream<Row> matrix = CaseBook.rows("filter3", "filter6");
+        return switch (group) {
+            case "full3" -> matrix.filter(row -> row.id().matches("E[0-9]+"));
+            case "pair3" -> matrix.filter(row -> row.id().matches("P[0-9]+"));
+            case "full6" -> matrix.filter(row -> row.id().matches("F[0-9]+"));
+            case "pair6" -> matrix.filter(row -> row.id().matches("Q[0-9]+"));
+            case "supplement" -> Stream.concat(CaseBook.rows("filter-supplement"), CaseBook.probes("FL[0-9]+"));
+            case "all" -> Stream.concat(Stream.concat(matrix, CaseBook.rows("filter-supplement")), CaseBook.probes("FL[0-9]+"));
+            default -> throw new IllegalArgumentException("Unknown course.filter.group: " + group);
+        };
     }
 
     @ParameterizedTest(name = "{0}")
@@ -53,6 +63,21 @@ class CourseManagementServiceTest {
             case "FL02" -> query.put("searchQuery", catalogue.get(0).getId());
             case "FL03" -> query.putAll(Map.of("instructor", "王", "credits", 2));
             case "FL04" -> query.putAll(Map.of("searchQuery", "不存在的关键词", "availableOnly", true));
+            case "SB01", "SB02", "SB03", "SB04", "SB05", "SB06", "SB07",
+                 "SB08", "SB09", "SB10", "SB11", "SB12", "SB13", "SB14" -> {
+                for (String key : List.of("major", "credits", "level", "instructor", "searchQuery", "availableOnly")) {
+                    String value = row.get(key);
+                    if (value.isEmpty() && !(row.id().equals("SB09") && key.equals("searchQuery"))) {
+                        continue;
+                    }
+                    Object input = switch (key) {
+                        case "credits", "level" -> row.number(key);
+                        case "availableOnly" -> row.yes(key);
+                        default -> value;
+                    };
+                    query.put(key, input);
+                }
+            }
             default -> {
                 query.put("major", row.get("major"));
                 query.put("credits", row.number("credits"));

@@ -1,0 +1,7 @@
+﻿group,tests,passed,failed,errors,skipped,class_instructions_hit,class_instructions_total,class_branches_hit,class_branches_total,predicate_instructions_hit,predicate_instructions_total,predicate_branches_hit,predicate_branches_total
+full3,8,8,0,0,0,113,419,12,62,67,129,12,28
+pair3,4,4,0,0,0,113,419,12,62,67,129,12,28
+full6,64,64,0,0,0,175,419,23,62,129,129,23,28
+pair6,6,6,0,0,0,175,419,23,62,129,129,23,28
+supplement,24,24,0,0,0,175,419,28,62,129,129,28,28
+all,115,115,0,0,0,409,419,60,62,129,129,28,28

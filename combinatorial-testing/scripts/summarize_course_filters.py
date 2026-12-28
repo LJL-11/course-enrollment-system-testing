@@ -7,15 +7,15 @@ out.mkdir(exist_ok=True)
 def read(p):
  with p.open(encoding='utf-8-sig',newline='') as f:return list(csv.DictReader(f))
 rows=[]; summaries=[]
-for model in ('filter3','filter6','scenarios'):
+for model in ('filter3','filter6','filter-supplement','scenarios'):
  source=read(case/(model+'.csv'))
  if model=='scenarios': source=[r for r in source if r['id'].startswith('FL')]
  for r in source:
   p=obs/(r['id']+'.csv')
   if not p.exists(): raise RuntimeError('Missing observation '+r['id'])
   with p.open(encoding='utf-8',newline='') as f: actual=list(csv.reader(f))[0]
-  rows.append({'id':r['id'],'model':model,'group':r.get('group','补充探针'),'bits':r.get('bits',''),'major':r.get('major',''),'credits':r.get('credits',''),'availableOnly':r.get('availableOnly',''),'level':r.get('level',''),'instructor':r.get('instructor',''),'searchQuery':r.get('searchQuery',''),'expected':r['expected'],'actual':actual[1],'result':'PASS' if r['expected']==actual[1] else 'FAIL','detail':actual[2]})
- if model=='scenarios':continue
+  rows.append({'id':r['id'],'model':model,'group':r.get('group','补充探针'),'bits':r.get('bits',''),'major':r.get('major',''),'credits':r.get('credits',''),'availableOnly':r.get('availableOnly',''),'level':r.get('level',''),'instructor':r.get('instructor',''),'searchQuery':r.get('searchQuery',''),'expected':r['expected'],'actual':actual[1],'result':'PASS' if r['expected']==actual[1] else 'FAIL','detail':actual[2],'reference':r.get('reference',''),'action':r.get('action','')})
+ if model not in ('filter3','filter6'):continue
  full=[r for r in source if r['group']=='全量复核']
  pair=[r for r in source if r['group']=='两两抽样']
  def interactions(rs,k):

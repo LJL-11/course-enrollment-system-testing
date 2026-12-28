@@ -31,7 +31,7 @@ def setup():
     require(shutil.which(maven, path=env["PATH"]), "Install Maven 3.8+ and add it to PATH")
     for key in ("MAVEN_OPTS", "ANT_OPTS"):
         env[key] = env.get(key, "") + " -Dfile.encoding=UTF-8"
-    return env, maven, ant
+    return env, shutil.which(maven, path=env["PATH"]), shutil.which(ant, path=env["PATH"])
 
 
 def verify_snapshot(edition, output):
@@ -54,12 +54,12 @@ def main():
     args = parser.parse_args()
     reproducible()
     env, mvn, ant = setup()
-    if not args.maven and shutil.which(ant, path=env["PATH"]):
+    if not args.maven and ant:
         cmd = [ant, "evidence"]
     else:
         print("Maven mode: JUnit XML and JaCoCo HTML. Ant HTML is available via ant evidence.")
         cmd = [mvn, "-B", "-ntp", "clean", "test", "-Dmaven.test.failure.ignore=true"]
-    print("Running " + " ".join(cmd), flush=True)
+    print("Running " + " ".join([Path(cmd[0]).name, *cmd[1:]]), flush=True)
     build = subprocess.run(cmd, cwd=PROJECT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     TARGET.mkdir(exist_ok=True)
     log = TARGET / "evidence-build.log"

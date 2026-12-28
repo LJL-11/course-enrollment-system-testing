@@ -42,7 +42,7 @@ public class Main {
     private static Scanner scanner;
     private static final int SESSION_TIMEOUT_MINUTES = 30;
     private static Map<String, Long> userLastActivity = new HashMap<>();
-    private static final String DATA_DIR = "data";
+    private static final String BACKUP_DIR = "backups";
 
     private static void cleanup() {
         if (scanner != null) {
@@ -162,7 +162,7 @@ public class Main {
         authService = new AuthenticationService();
         enrollmentService = new EnrollmentService(courseService);
         studentPortal = new StudentPortalService(enrollmentService, courseService);
-        dataPersistenceService = new DataPersistenceService(DATA_DIR, courseService, authService);
+        dataPersistenceService = new DataPersistenceService(BACKUP_DIR, courseService, authService, enrollmentService);
         
         // Load saved data first
         loadSavedData();
@@ -177,41 +177,11 @@ public class Main {
     }
 
     private static void loadSavedData() {
-        // Load users
-        List<User> users = dataPersistenceService.loadUsers();
-        for (User user : users) {
-            try {
-                authService.registerUser(user);
-            } catch (IllegalArgumentException e) {
-                System.err.println("Error loading user: " + e.getMessage());
-            }
-        }
-
-        // Load courses
-        List<Course> courses = dataPersistenceService.loadCourses();
-        for (Course course : courses) {
+        dataPersistenceService.loadAccounts();
+        for (Course course : dataPersistenceService.loadCourses()) {
             courseService.addCourse(course);
         }
-
-        // Load enrollments
-        Map<String, List<String>> enrollments = dataPersistenceService.loadEnrollments();
-        for (Map.Entry<String, List<String>> entry : enrollments.entrySet()) {
-            String studentId = entry.getKey();
-            List<String> courseIds = entry.getValue();
-            for (String courseId : courseIds) {
-                Student student = findStudentById(studentId);
-                if (student != null) {
-                    enrollmentService.enrollStudent(student, courseId);
-                }
-            }
-        }
-    }
-
-    private static Student findStudentById(String studentId) {
-        return authService.getAllStudents().stream()
-                .filter(s -> s.getStudentId().equals(studentId))
-                .findFirst()
-                .orElse(null);
+        enrollmentService.restoreEnrollments(authService.getAllStudents(), dataPersistenceService.loadEnrollments());
     }
 
     private static void saveAllData() {

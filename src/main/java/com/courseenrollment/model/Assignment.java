@@ -2,7 +2,8 @@ package com.courseenrollment.model;
 
 import java.time.LocalDateTime;
 
-public class Assignment {
+public class Assignment implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
     private String id;
     private String title;
     private String description;
@@ -77,6 +78,9 @@ public class Assignment {
     }
 
     public void setScore(double score) {
+        if (!Double.isFinite(score) || score < 0) {
+            throw new IllegalArgumentException("Score must be finite and nonnegative");
+        }
         if (score > maxScore) {
             throw new IllegalArgumentException("Score cannot exceed maximum score");
         }
@@ -94,10 +98,10 @@ public class Assignment {
 
     @Override
     public String toString() {
-        return String.format("%s (Due: %s) - %s", 
-            title, 
-            dueDate.toString(), 
+        return String.format("%s (Due: %s) - %s",
+            title,
+            dueDate.toString(),
             submitted ? "Submitted" : "Not Submitted"
         );
     }
-} 
+}

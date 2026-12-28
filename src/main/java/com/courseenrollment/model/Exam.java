@@ -3,7 +3,8 @@ package com.courseenrollment.model;
 import java.time.LocalDateTime;
 import java.time.Duration;
 
-public class Exam {
+public class Exam implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
     private String id;
     private String title;
     private String description;
@@ -14,7 +15,7 @@ public class Exam {
     private double score;
     private boolean completed;
 
-    public Exam(String title, String description, LocalDateTime dateTime, 
+    public Exam(String title, String description, LocalDateTime dateTime,
                 Duration duration, String location, double maxScore) {
         this.id = generateId();
         this.title = title;
@@ -94,6 +95,9 @@ public class Exam {
     }
 
     public void setScore(double score) {
+        if (!Double.isFinite(score) || score < 0) {
+            throw new IllegalArgumentException("Score must be finite and nonnegative");
+        }
         if (score > maxScore) {
             throw new IllegalArgumentException("Score cannot exceed maximum score");
         }
@@ -106,17 +110,17 @@ public class Exam {
     }
 
     public boolean hasConflict(Exam other) {
-        return !(this.getEndTime().isBefore(other.dateTime) || 
+        return !(this.getEndTime().isBefore(other.dateTime) ||
                 this.dateTime.isAfter(other.getEndTime()));
     }
 
     @Override
     public String toString() {
-        return String.format("%s (%s, %s) - %s", 
+        return String.format("%s (%s, %s) - %s",
             title,
             dateTime.toString(),
             location,
             completed ? String.format("Score: %.2f", score) : "Not Completed"
         );
     }
-} 
+}

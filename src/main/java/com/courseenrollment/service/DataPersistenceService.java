@@ -2,39 +2,24 @@ package com.courseenrollment.service;
 
 import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVParser;
-import org.apache.commons.csv.CSVPrinter;
-import org.apache.commons.csv.CSVRecord;
-
-import com.courseenrollment.model.Admin;
-import com.courseenrollment.model.Course;
-import com.courseenrollment.model.Student;
-import com.courseenrollment.model.User;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
@@ -50,7 +35,6 @@ import com.courseenrollment.model.User;
 
 public class DataPersistenceService {
     private static final Logger logger = LoggerFactory.getLogger(DataPersistenceService.class);
-    private static final String BACKUP_DIR = "backups";
     private static final String USERS_FILE = "users.dat";
     private static final String COURSES_FILE = "courses.dat";
     private static final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
@@ -59,44 +43,52 @@ public class DataPersistenceService {
 
     private final AuthenticationService authService;
     private final CourseManagementService courseService;
-    private final String backupDirectory;
+    private final Path backupDirectory;
+    private final EnrollmentService enrollmentService;
 
-    public DataPersistenceService(String backupDirectory, 
-                                CourseManagementService courseService,
-                                AuthenticationService authService) {
-        this.backupDirectory = backupDirectory;
-        this.courseService = courseService;
-        this.authService = authService;
-        initializeDirectories();
+    public DataPersistenceService(String backupDirectory, CourseManagementService courseService,
+                                  AuthenticationService authService) {
+        this(backupDirectory, courseService, authService, new EnrollmentService(courseService));
     }
 
-    private void initializeDirectories() {
+    public DataPersistenceService(String backupDirectory, CourseManagementService courseService,
+                                  AuthenticationService authService, EnrollmentService enrollmentService) {
+        this.backupDirectory = Path.of(backupDirectory);
+        this.courseService = courseService;
+        this.authService = authService;
+        this.enrollmentService = enrollmentService;
         try {
-            Files.createDirectories(Paths.get(BACKUP_DIR));
-            Files.createDirectories(Paths.get(DATA_DIR));
+            Files.createDirectories(this.backupDirectory);
+            Files.createDirectories(Path.of(DATA_DIR));
         } catch (IOException e) {
-            logger.error("Failed to create directories", e);
+            throw new IllegalStateException("Failed to create data directories", e);
+        }
+    }
+
+    public void loadAccounts() {
+        var accounts = loadUsers();
+        if (!accounts.isEmpty()) {
+            authService.loadDirectory(AuthenticationService.savedDirectory(accounts));
         }
     }
 
     public String createBackup() {
-        String timestamp = LocalDateTime.now().format(dateFormatter);
-        String backupDir = BACKUP_DIR + File.separator + "backup_" + timestamp;
-
+        String prefix = "backup_" + LocalDateTime.now().format(dateFormatter) + "_";
         try {
-            Files.createDirectories(Paths.get(backupDir));
-
-            // Backup users
-            List<User> users = new ArrayList<>();
-            users.addAll(authService.getAllStudents());
-            users.addAll(authService.getAllAdmins());
-            saveUsers(users, backupDir + File.separator + USERS_FILE);
-
-            // Backup courses
-            List<Course> courses = courseService.getAllCourses();
-            saveCourses(courses, backupDir + File.separator + COURSES_FILE);
-
-            return "Backup created successfully at: " + backupDir;
+            Path dir = Files.createTempDirectory(backupDirectory, prefix);
+            saveUsers(new ArrayList<>(authService.getAllUsers()), dir.resolve(USERS_FILE).toString());
+            saveCourses(courseService.getAllCourses(), dir.resolve(COURSES_FILE).toString());
+            var records = new HashMap<String, List<String>>();
+            for (Student student : authService.getAllStudents()) {
+                List<String> ids = enrollmentService.getEnrolledCourses(student).stream().map(Course::getId).toList();
+                if (!ids.isEmpty()) {
+                    records.put(student.getStudentId(), ids);
+                }
+            }
+            // An empty live roster is authoritative, including immediately after a drop.
+            // A stale disk snapshot must not resurrect selections in the backup.
+            writeEnrollments(dir.resolve("enrollments.csv"), records);
+            return "Backup created successfully at: " + dir;
         } catch (IOException e) {
             return "Failed to create backup: " + e.getMessage();
         }
@@ -104,49 +96,87 @@ public class DataPersistenceService {
 
     public String restoreBackup(String backupDir) {
         try {
-            // Restore users
-            List<User> users = loadUsers(backupDir + File.separator + USERS_FILE);
-            authService.clearAllUsers();
-            for (User user : users) {
-                if (user instanceof Student) {
-                    authService.registerUser((Student) user);
-                } else if (user instanceof Admin) {
-                    authService.registerUser((Admin) user);
-                }
-            }
-
-            // Restore courses
-            List<Course> courses = loadCourses(backupDir + File.separator + COURSES_FILE);
+            Path dir = Path.of(backupDir);
+            // Finish reading and validating all files before replacing any live directory.
+            var users = AuthenticationService.savedDirectory(loadUsers(dir.resolve(USERS_FILE).toString()));
+            var courses = loadCourses(dir.resolve(COURSES_FILE).toString());
+            var records = readEnrollments(dir.resolve("enrollments.csv"));
+            validateBackup(users.values(), courses, records);
+            writeEnrollments(Path.of(ENROLLMENTS_FILE), records);
+            authService.loadDirectory(users);
             courseService.clearAllCourses();
-            for (Course course : courses) {
-                courseService.addCourse(course);
-            }
-
+            courses.forEach(courseService::addCourse);
+            enrollmentService.restoreEnrollments(authService.getAllStudents(), records);
             return "Backup restored successfully from: " + backupDir;
-        } catch (IOException | ClassNotFoundException e) {
+        } catch (IOException | ClassNotFoundException | IllegalArgumentException e) {
             return "Failed to restore backup: " + e.getMessage();
         }
     }
 
+    private static void validateBackup(Collection<User> users, List<Course> courses,
+                                       Map<String, List<String>> records) throws IOException {
+        var ids = new HashSet<String>();
+        for (User user : users) {
+            if (user instanceof Student student) {
+                ids.add(student.getStudentId());
+            }
+        }
+        Map<String, Integer> remaining = new HashMap<>();
+        for (Course course : courses) {
+            if (remaining.put(course.getId(), course.getMaxEnrollment()) != null) {
+                throw new IOException("Duplicate course ID");
+            }
+        }
+        for (var entry : records.entrySet()) {
+            List<String> selected = entry.getValue();
+            if (!ids.contains(entry.getKey()) || selected.size() != new HashSet<>(selected).size()) {
+                throw new IOException("Invalid enrollment record");
+            }
+            for (String id : selected) {
+                if (remaining.getOrDefault(id, 0) < 1) {
+                    throw new IOException("Unknown or overbooked course");
+                }
+                remaining.put(id, remaining.get(id) - 1);
+            }
+        }
+    }
+
     public List<String> listBackups() {
-        try {
-            return Files.list(Paths.get(BACKUP_DIR))
-                .filter(Files::isDirectory)
-                .map(Path::getFileName)
-                .map(Path::toString)
-                .sorted()
-                .collect(Collectors.toList());
+        try (var entries = Files.list(backupDirectory)) {
+            return entries.filter(Files::isDirectory)
+                    .filter(path -> Files.isRegularFile(path.resolve("enrollments.csv")))
+                    .map(Path::getFileName).map(Path::toString).sorted().toList();
         } catch (IOException e) {
             logger.error("Failed to list backups", e);
             return new ArrayList<>();
         }
     }
 
-    private void saveUsers(List<User> users, String filePath) throws IOException {
-        try (ObjectOutputStream oos = new ObjectOutputStream(
-                Files.newOutputStream(Paths.get(filePath)))) {
-            oos.writeObject(users);
+    @FunctionalInterface
+    private interface Writer {
+        void write(Path path) throws IOException;
+    }
+
+    private static void replace(Path target, Writer write) throws IOException {
+        Path temp = Files.createTempFile(target.toAbsolutePath().getParent(), "saving-", ".tmp");
+        try {
+            write.write(temp);
+            try {
+                Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temp);
         }
+    }
+
+    private void saveUsers(List<User> users, String filePath) throws IOException {
+        replace(Path.of(filePath), temp -> {
+            try (var out = new ObjectOutputStream(Files.newOutputStream(temp))) {
+                out.writeObject(users);
+            }
+        });
     }
 
     @SuppressWarnings("unchecked")
@@ -165,10 +195,11 @@ public class DataPersistenceService {
     }
 
     private void saveCourses(List<Course> courses, String filePath) throws IOException {
-        try (ObjectOutputStream oos = new ObjectOutputStream(
-                Files.newOutputStream(Paths.get(filePath)))) {
-            oos.writeObject(courses);
-        }
+        replace(Path.of(filePath), temp -> {
+            try (var out = new ObjectOutputStream(Files.newOutputStream(temp))) {
+                out.writeObject(courses);
+            }
+        });
     }
 
     @SuppressWarnings("unchecked")
@@ -195,6 +226,9 @@ public class DataPersistenceService {
     }
 
     public List<User> loadUsers() {
+        if (!Files.isRegularFile(Path.of(DATA_DIR, USERS_FILE))) {
+            return new ArrayList<>();
+        }
         try {
             return loadUsers(DATA_DIR + File.separator + USERS_FILE);
         } catch (IOException | ClassNotFoundException e) {
@@ -212,6 +246,9 @@ public class DataPersistenceService {
     }
 
     public List<Course> loadCourses() {
+        if (!Files.isRegularFile(Path.of(DATA_DIR, COURSES_FILE))) {
+            return new ArrayList<>();
+        }
         try {
             return loadCourses(DATA_DIR + File.separator + COURSES_FILE);
         } catch (IOException | ClassNotFoundException e) {
@@ -221,37 +258,54 @@ public class DataPersistenceService {
     }
 
     public void saveEnrollments(Map<String, List<String>> studentEnrollments) {
-        try (CSVPrinter printer = new CSVPrinter(
-                Files.newBufferedWriter(Paths.get(ENROLLMENTS_FILE)), 
-                CSVFormat.DEFAULT.withHeader("StudentId", "CourseIds"))) {
-            for (Map.Entry<String, List<String>> entry : studentEnrollments.entrySet()) {
-                printer.printRecord(entry.getKey(), String.join(",", entry.getValue()));
-            }
+        try {
+            writeEnrollments(Path.of(ENROLLMENTS_FILE), studentEnrollments);
         } catch (IOException e) {
             logger.error("Failed to save enrollments", e);
         }
     }
 
-    public Map<String, List<String>> loadEnrollments() {
-        Map<String, List<String>> enrollments = new HashMap<>();
-        Path enrollmentsPath = Paths.get(ENROLLMENTS_FILE);
-        
-        if (!Files.exists(enrollmentsPath)) {
-            return enrollments;
-        }
-
-        try (CSVParser parser = new CSVParser(
-                Files.newBufferedReader(enrollmentsPath),
-                CSVFormat.DEFAULT.withFirstRecordAsHeader())) {
-            for (CSVRecord record : parser) {
-                String studentId = record.get("StudentId");
-                String[] courseIds = record.get("CourseIds").split(",");
-                enrollments.put(studentId, Arrays.asList(courseIds));
+    private static void writeEnrollments(Path path, Map<String, List<String>> records) throws IOException {
+        replace(path, temp -> {
+            CSVFormat format = CSVFormat.DEFAULT.builder().setHeader("StudentId", "CourseIds").build();
+            try (var printer = new CSVPrinter(Files.newBufferedWriter(temp), format)) {
+                for (var entry : records.entrySet()) {
+                    printer.printRecord(entry.getKey(), String.join(",", entry.getValue()));
+                }
             }
-        } catch (IOException e) {
+        });
+    }
+
+    public Map<String, List<String>> loadEnrollments() {
+        Path path = Path.of(ENROLLMENTS_FILE);
+        try {
+            return Files.exists(path) ? readEnrollments(path) : new HashMap<>();
+        } catch (IOException | IllegalArgumentException e) {
             logger.error("Failed to load enrollments", e);
+            return new HashMap<>();
         }
-        return enrollments;
+    }
+
+    private static Map<String, List<String>> readEnrollments(Path path) throws IOException {
+        Map<String, List<String>> result = new HashMap<>();
+        CSVFormat format = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).build();
+        try (var parser = new CSVParser(Files.newBufferedReader(path), format)) {
+            if (!parser.getHeaderNames().equals(List.of("StudentId", "CourseIds"))) {
+                throw new IOException("Invalid enrollment header");
+            }
+            for (CSVRecord record : parser.getRecords()) {
+                if (!record.isConsistent()) {
+                    throw new IOException("Invalid enrollment row");
+                }
+                String id = record.get("StudentId");
+                String value = record.get("CourseIds");
+                List<String> courses = value.isEmpty() ? List.of() : Arrays.asList(value.split(",", -1));
+                if (id.isBlank() || result.putIfAbsent(id, courses) != null) {
+                    throw new IOException("Missing or duplicate student ID");
+                }
+            }
+        }
+        return result;
     }
 
     public void exportDataToCSV(String directory) {
@@ -269,7 +323,7 @@ public class DataPersistenceService {
         try (BufferedWriter writer = Files.newBufferedWriter(Paths.get(filePath));
              CSVPrinter printer = new CSVPrinter(writer, CSVFormat.DEFAULT
                 .withHeader("Type", "ID", "Username", "FirstName", "LastName", "Email", "Major"))) {
-            
+
             for (Student student : authService.getAllStudents()) {
                 printer.printRecord("Student",
                     student.getStudentId(),
@@ -279,7 +333,7 @@ public class DataPersistenceService {
                     student.getEmail(),
                     student.getMajor());
             }
-            
+
             for (Admin admin : authService.getAllAdmins()) {
                 printer.printRecord("Admin",
                     admin.getAdminId(),
@@ -295,9 +349,9 @@ public class DataPersistenceService {
     private void exportCoursesToCSV(String filePath) throws IOException {
         try (BufferedWriter writer = Files.newBufferedWriter(Paths.get(filePath));
              CSVPrinter printer = new CSVPrinter(writer, CSVFormat.DEFAULT
-                .withHeader("ID", "Name", "Description", "Major", "Level", "Credits", 
+                .withHeader("ID", "Name", "Description", "Major", "Level", "Credits",
                           "Enrollment", "MaxEnrollment", "Instructor"))) {
-            
+
             for (Course course : courseService.getAllCourses()) {
                 printer.printRecord(
                     course.getId(),
@@ -318,13 +372,13 @@ public class DataPersistenceService {
         try (BufferedWriter writer = Files.newBufferedWriter(Paths.get(filePath));
              CSVPrinter printer = new CSVPrinter(writer, CSVFormat.DEFAULT
                 .withHeader("StudentID", "CourseID", "Grade"))) {
-            
+
             for (Student student : authService.getAllStudents()) {
                 for (Course course : student.getEnrolledCourses()) {
                     printer.printRecord(
                         student.getStudentId(),
                         course.getId(),
-                        String.format("%.2f", student.getCourseGrade(course))
+                        String.format(Locale.ROOT, "%.2f", student.getCourseGrade(course))
                     );
                 }
             }

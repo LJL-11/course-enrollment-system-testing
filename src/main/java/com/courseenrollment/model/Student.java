@@ -1,19 +1,15 @@
 package com.courseenrollment.model;
 
 import java.util.*;
-import java.time.LocalDateTime;
 import java.io.Serializable;
 
 public class Student extends User implements Serializable {
     private static final long serialVersionUID = 1L;
-    
+
     private String studentId;
     private String major;
     private int yearLevel;
     private List<Course> enrolledCourses;
-    private Map<Course, Double> grades;
-    private double gpa;
-    private int totalCredits;
     private EmergencyContact emergencyContact;
     private StudySchedule studySchedule;
     private Map<String, Double> courseGrades; // CourseId -> Grade
@@ -25,18 +21,15 @@ public class Student extends User implements Serializable {
 
     public Student(String username, String password, String email, String firstName, String lastName,
                   String studentId, String major, int yearLevel) {
-        super(username, password, email, firstName, lastName, Role.STUDENT);
+        super(username, password, firstName, lastName, email, Role.STUDENT);
         this.studentId = studentId;
         this.major = major;
         this.yearLevel = yearLevel;
         this.enrolledCourses = new ArrayList<>();
-        this.grades = new HashMap<>();
         this.courseGrades = new HashMap<>();
         this.emergencyContacts = new ArrayList<>();
         this.courseAssignments = new HashMap<>();
         this.courseExams = new HashMap<>();
-        this.gpa = 0.0;
-        this.totalCredits = 0;
         this.completedCourses = new ArrayList<>();
     }
 
@@ -59,37 +52,21 @@ public class Student extends User implements Serializable {
 
     // Academic Methods
     public void addCourseGrade(Course course, double grade) {
-        courseGrades.put(course.getId(), grade);
-        updateGPA();
+        setGrade(course, grade);
     }
 
     public double getGPA() {
-        return gpa;
-    }
-
-    private void updateGPA() {
-        if (courseGrades.isEmpty()) {
-            this.gpa = 0.0;
-            return;
-        }
-
-        double totalPoints = 0.0;
-        int totalCredits = 0;
-
-        for (Map.Entry<String, Double> entry : courseGrades.entrySet()) {
-            Course course = enrolledCourses.stream()
-                .filter(c -> c.getId().equals(entry.getKey()))
-                .findFirst()
-                .orElse(null);
-
-            if (course != null) {
-                totalPoints += entry.getValue() * course.getCredits();
-                totalCredits += course.getCredits();
+        // Ungraded courses contribute to enrolled credits, but not to GPA.
+        double points = 0;
+        int gradedCredits = 0;
+        for (Course course : enrolledCourses) {
+            Double grade = getGrade(course);
+            if (grade != null) {
+                points += grade * course.getCredits();
+                gradedCredits += course.getCredits();
             }
         }
-
-        this.gpa = totalCredits > 0 ? totalPoints / totalCredits : 0.0;
-        this.totalCredits = totalCredits;
+        return gradedCredits == 0 ? 0.0 : points / gradedCredits;
     }
 
     public void addAssignment(Course course, Assignment assignment) {
@@ -109,6 +86,9 @@ public class Student extends User implements Serializable {
     }
 
     public StudySchedule getStudySchedule() {
+        if (studySchedule == null) {
+            studySchedule = new StudySchedule();
+        }
         return studySchedule;
     }
 
@@ -135,50 +115,38 @@ public class Student extends User implements Serializable {
 
     public void enrollInCourse(Course course) {
         if (!enrolledCourses.contains(course)) {
-        enrolledCourses.add(course);
+            enrolledCourses.add(course);
         }
-        totalCredits += course.getCredits();
     }
 
     public void dropCourse(Course course) {
         if (enrolledCourses.remove(course)) {
-            totalCredits -= course.getCredits();
-            grades.remove(course);
-            recalculateGPA();
+            courseGrades.remove(course.getId());
         }
+    }
+
+    /** Rebind deserialized selections to the catalogue without discarding retained grades. */
+    public void restoreCourses(List<Course> courses) {
+        enrolledCourses = new ArrayList<>(new LinkedHashSet<>(courses));
+        Set<String> retained = new HashSet<>();
+        for (Course course : enrolledCourses) {
+            retained.add(course.getId());
+        }
+        courseGrades.keySet().retainAll(retained);
     }
 
     public void setGrade(Course course, double grade) {
         if (enrolledCourses.contains(course)) {
-            grades.put(course, grade);
+            courseGrades.put(course.getId(), grade);
         }
     }
 
     public Double getGrade(Course course) {
-        return grades.get(course);
+        return courseGrades.get(course.getId());
     }
 
     public int getTotalCredits() {
-        return totalCredits;
-    }
-
-    private void recalculateGPA() {
-        if (grades.isEmpty()) {
-            gpa = 0.0;
-            return;
-        }
-
-        double totalPoints = 0.0;
-        int totalCredits = 0;
-
-        for (Map.Entry<Course, Double> entry : grades.entrySet()) {
-            Course course = entry.getKey();
-            Double grade = entry.getValue();
-            totalPoints += grade * course.getCredits();
-            totalCredits += course.getCredits();
-        }
-
-        gpa = totalPoints / totalCredits;
+        return enrolledCourses.stream().mapToInt(Course::getCredits).sum();
     }
 
     public void setEmergencyContact(EmergencyContact contact) {
@@ -194,11 +162,18 @@ public class Student extends User implements Serializable {
     }
 
     public double getGpa() {
-        return gpa;
+        return getGPA();
     }
 
     public Map<Course, Double> getGrades() {
-        return new HashMap<>(grades);
+        Map<Course, Double> result = new HashMap<>();
+        for (Course course : enrolledCourses) {
+            Double grade = getGrade(course);
+            if (grade != null) {
+                result.put(course, grade);
+            }
+        }
+        return result;
     }
 
     public void addCompletedCourse(Course course) {
@@ -218,4 +193,4 @@ public class Student extends User implements Serializable {
         return String.format("Student{id=%s, name=%s %s, major=%s}",
                            studentId, getFirstName(), getLastName(), major);
     }
-} 
+}

@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class Course implements Serializable {
     private static final long serialVersionUID = 1L;
     private static final AtomicInteger idCounter = new AtomicInteger(1000);
-    
+
     private String id;
     private String name;
     private String description;
@@ -29,12 +29,31 @@ public class Course implements Serializable {
         this.major = major;
         this.level = level;
         this.credits = credits;
-        this.maxEnrollment = maxEnrollment;
+        this.maxEnrollment = validCapacity(maxEnrollment, 0);
         this.currentEnrollment = 0;
         this.instructor = instructor;
         this.prerequisites = new ArrayList<>();
         this.schedule = new CourseSchedule();
         this.studentGrades = new HashMap<>();
+    }
+
+    @java.io.Serial
+    private void readObject(java.io.ObjectInputStream input)
+            throws java.io.IOException, ClassNotFoundException {
+        input.defaultReadObject();
+        if (id != null && id.matches("C[0-9]+")) {
+            idCounter.accumulateAndGet(Integer.parseInt(id.substring(1)) + 1, Math::max);
+        }
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof Course other && Objects.equals(id, other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
     }
 
     public String getId() { return id; }
@@ -49,8 +68,15 @@ public class Course implements Serializable {
     public List<Course> getPrerequisites() { return new ArrayList<>(prerequisites); }
     public CourseSchedule getSchedule() { return schedule; }
 
+    private static int validCapacity(int maxEnrollment, int currentEnrollment) {
+        if (maxEnrollment < 1 || maxEnrollment < currentEnrollment) {
+            throw new IllegalArgumentException("Capacity must be positive and cover current enrollment");
+        }
+        return maxEnrollment;
+    }
+
     public void setMaxEnrollment(int maxEnrollment) {
-        this.maxEnrollment = maxEnrollment;
+        this.maxEnrollment = validCapacity(maxEnrollment, currentEnrollment);
     }
 
     public void setInstructor(String instructor) {
@@ -73,6 +99,10 @@ public class Course implements Serializable {
         if (canEnroll()) {
             currentEnrollment++;
         }
+    }
+
+    public void resetEnrollment() {
+        currentEnrollment = 0;
     }
 
     public void decrementEnrollment() {
@@ -128,7 +158,7 @@ public class Course implements Serializable {
 
         public static class TimeSlot implements Serializable {
             private static final long serialVersionUID = 1L;
-            
+
             private LocalTime startTime;
             private Duration duration;
             private String location;
@@ -142,7 +172,7 @@ public class Course implements Serializable {
             public boolean overlapsWith(TimeSlot other) {
                 LocalTime thisEnd = startTime.plus(duration);
                 LocalTime otherEnd = other.startTime.plus(other.duration);
-                
+
                 return !(thisEnd.isBefore(other.startTime) || startTime.isAfter(otherEnd));
             }
 
@@ -152,4 +182,4 @@ public class Course implements Serializable {
             public LocalTime getEndTime() { return startTime.plus(duration); }
         }
     }
-} 
+}

@@ -4,7 +4,8 @@ import java.time.LocalDateTime;
 import java.time.Duration;
 import java.util.*;
 
-public class StudySchedule {
+public class StudySchedule implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
     private Map<String, List<StudySession>> courseSchedules; // CourseId -> Study Sessions
     private static final int RECOMMENDED_HOURS_PER_CREDIT = 2;
 
@@ -30,13 +31,13 @@ public class StudySchedule {
 
     public Map<Course, Duration> getWeeklyStudyHours(List<Course> courses) {
         Map<Course, Duration> weeklyHours = new HashMap<>();
-        LocalDateTime weekStart = LocalDateTime.now().withHour(0).withMinute(0);
+        LocalDateTime weekStart = java.time.LocalDate.now().atStartOfDay();
         LocalDateTime weekEnd = weekStart.plusDays(7);
 
         for (Course course : courses) {
             Duration totalDuration = Duration.ZERO;
             List<StudySession> sessions = courseSchedules.get(course.getId());
-            
+
             if (sessions != null) {
                 for (StudySession session : sessions) {
                     if (isWithinWeek(session.getStartTime(), weekStart, weekEnd)) {
@@ -44,7 +45,7 @@ public class StudySchedule {
                     }
                 }
             }
-            
+
             weeklyHours.put(course, totalDuration);
         }
 
@@ -53,7 +54,7 @@ public class StudySchedule {
 
     public Map<Course, Duration> getRecommendedWeeklyStudyHours(List<Course> courses) {
         Map<Course, Duration> recommended = new HashMap<>();
-        
+
         for (Course course : courses) {
             // Calculate recommended hours based on credits
             int weeklyHours = course.getCredits() * RECOMMENDED_HOURS_PER_CREDIT;
@@ -64,17 +65,18 @@ public class StudySchedule {
     }
 
     private boolean isWithinWeek(LocalDateTime time, LocalDateTime weekStart, LocalDateTime weekEnd) {
-        return !time.isBefore(weekStart) && !time.isAfter(weekEnd);
+        return !time.isBefore(weekStart) && time.isBefore(weekEnd);
     }
 
-    public static class StudySession {
+    public static class StudySession implements java.io.Serializable {
+        private static final long serialVersionUID = 1L;
         private LocalDateTime startTime;
         private Duration duration;
         private String notes;
 
         public StudySession(LocalDateTime startTime, Duration duration) {
             this.startTime = startTime;
-            this.duration = duration;
+            this.duration = validDuration(duration);
             this.notes = "";
         }
 
@@ -90,8 +92,15 @@ public class StudySchedule {
             return duration;
         }
 
+        private static Duration validDuration(Duration duration) {
+            if (duration == null || duration.isNegative()) {
+                throw new IllegalArgumentException("Study duration must be nonnegative");
+            }
+            return duration;
+        }
+
         public void setDuration(Duration duration) {
-            this.duration = duration;
+            this.duration = validDuration(duration);
         }
 
         public String getNotes() {
@@ -107,7 +116,7 @@ public class StudySchedule {
         }
 
         public boolean hasConflict(StudySession other) {
-            return !(this.getEndTime().isBefore(other.startTime) || 
+            return !(this.getEndTime().isBefore(other.startTime) ||
                     this.startTime.isAfter(other.getEndTime()));
         }
 
@@ -120,4 +129,4 @@ public class StudySchedule {
             );
         }
     }
-} 
+}

@@ -168,7 +168,7 @@ function renderTeam() {
   const sources = data.extras.filter((p) => p.startsWith("08_源码与复现/") && /\.(zip|md|patch|txt)$/.test(p));
   $("#team").innerHTML = `
       <div class="title-row"><div class="section-title"><h1>分工与证据</h1><span class="total-label">10 个模块 · 12 个测试类</span></div>
-      <div class="utilities">${act("reports", "", "原始报告 " + icon("down", 16), "button primary")}</div></div>
+      <div class="utilities">${link("10_分工与要求核验.html", "按分工验收", "button")}${act("reports", "", "原始报告 " + icon("down", 16), "button primary")}</div></div>
       <div class="team-grid">
           <div class="roster"><div class="roster-head"><span>分工</span><span>模块</span><span>执行</span><span>原版失败</span><span></span></div>
           ${data.members.map((m) => act("person", m.n, `<span>${m.name}</span><span>${esc(m.cls.split(" / ")[0])}</span><b>${m.tests}</b><b class="${m.failed ? "fail" : ""}">${m.failed}</b>${icon("right", 15)}`, "person-button")).join("")}</div>

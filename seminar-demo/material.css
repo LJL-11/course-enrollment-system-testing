@@ -288,6 +288,7 @@ footer {
 }
 @media print {
   :root {
+    background: #fff;
     font-size: 10pt;
     line-height: 1.5;
   }
@@ -344,7 +345,16 @@ footer {
     background: #e2eee7;
     color: #15382b;
   }
-  tr:nth-child(even)td {
+  .plan-follow,
+  .new-sheet {
+    break-before: page;
+    border: 0;
+    margin-top: 0;
+  }
+  .plan-follow > h2:first-child {
+    margin-top: 0;
+  }
+  tr:nth-child(even) td {
     background: #f3f7f6;
   }
   a {

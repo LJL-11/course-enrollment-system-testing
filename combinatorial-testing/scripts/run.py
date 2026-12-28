@@ -38,8 +38,11 @@ def verify_snapshot(edition, output):
     published = ROOT/"results"/edition
     if not (published/"observations.csv").is_file():
         return
-    for file, columns in (("observations.csv", ("id","expected","actual","status","issue")),
-                          ("junit.csv", ("id","status","issue"))):
+    for file, columns in (
+        ("observations.csv", ("id", "requirement", "model", "group", "expected", "actual", "status", "issue")),
+        ("junit.csv", ("id", "module", "suite", "method", "status", "observation", "issue")),
+        ("by-model.csv", ("model", "generated", "executed", "passed", "failed", "sample_executed", "sample_failed")),
+    ):
         def selected(path):
             return sorted(tuple(row[c] for c in columns) for row in read(path/file))
         require(selected(published) == selected(output), file+" differs from reference evidence")

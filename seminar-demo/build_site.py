@@ -30,8 +30,8 @@ def render(data, out):
         raise ValueError("Unexpected closing tag")
     data["links"] = [
         f.name
-        for f in sorted(out.glob("[0-5][1-5]_*"))
-        if f.is_file() and f.suffix in (".xlsx", ".html", ".pdf", ".md", ".txt")
+        for f in sorted(out.glob("[0-9][0-9]_*"))
+        if f.name != PAGE and f.is_file() and f.suffix in (".xlsx", ".html", ".pdf", ".md", ".txt")
     ]
     data["extras"] = [
         p.relative_to(out).as_posix()

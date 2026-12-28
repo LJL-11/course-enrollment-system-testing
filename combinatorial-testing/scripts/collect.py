@@ -112,7 +112,16 @@ def collect(edition, out):
     files = {p.stem: p for p in (TARGET/"observations").glob("*.csv")}
     require(set(files) == set(items), f"Missing or stale observations: {set(files)^set(items)}")
     results = []
-    stats = defaultdict(lambda: Counter())
+    # Count design rows and actual JUnit calls from different sources. A declared
+    # sample must have its own run ID even when it repeats a full-set input.
+    stats = defaultdict(Counter)
+    for case in items.values():
+        stats[case["model"]]["generated"] += 1
+    observed = {r["id"] for r in records if r["id"] in items}
+    require(observed == set(items), f"JUnit missing case IDs: {set(items) - observed}")
+    for event in records:
+        if event["id"] in observed:
+            stats[items[event["id"]]["model"]]["executed"] += 1
     for key, case in items.items():
         with files[key].open(encoding="utf-8", newline="") as fp:
             [(case_id, value, detail)] = list(csv.reader(fp))
@@ -124,13 +133,13 @@ def collect(edition, out):
                             expected=case["expected"], actual=value, status=lookup[key]["status"],
                             issue=refs.get(key, ""), evidence=detail))
         counter = stats[model]
-        counter["generated"] += 1
-        counter["executed"] += 1
         counter["passed"] += int(success)
         counter["failed"] += int(not success)
         if case["group"] != "全量复核" and case["pairwise"] == "是":
             counter["sample_executed"] += 1
             counter["sample_failed"] += int(not success)
+    for title, c in stats.items():
+        require(c["generated"] == c["executed"] == c["passed"] + c["failed"], title + " run count")
     for t in records:
         t["issue"] = refs.get(t["id"], "")
     for m in read(ROOT/"analysis/models.csv"):

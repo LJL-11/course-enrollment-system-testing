@@ -70,6 +70,8 @@ def main():
     output = TARGET / "evidence" / args.edition
     collect(args.edition, output)
     verify_snapshot(args.edition, output)
+    if args.edition == "fixed":
+        subprocess.run([sys.executable, str(Path(__file__).with_name("restart.py"))], env=env, check=True)
     if args.benchmark:
         subprocess.run([sys.executable, str(Path(__file__).with_name("benchmark.py"))], env=env, check=True)
     if args.edition == "baseline":

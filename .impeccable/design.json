@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T13:41:24.517Z",
+  "title": "在线选课系统组合测试",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "当前选择",
+        "tonalRamp": [
+          "oklch(15% 0.0486 134)",
+          "oklch(26% 0.0900 134)",
+          "oklch(38% 0.1350 134)",
+          "oklch(50% 0.1710 134)",
+          "oklch(62% 0.1800 134)",
+          "oklch(74% 0.1800 134)",
+          "oklch(86% 0.1368 134)",
+          "oklch(95% 0.0540 134)"
+        ]
+      },
+      "primary-text": {
+        "role": "neutral",
+        "displayName": "深绿字",
+        "tonalRamp": [
+          "oklch(15% 0.0162 134)",
+          "oklch(26% 0.0300 134)",
+          "oklch(38% 0.0450 134)",
+          "oklch(50% 0.0570 134)",
+          "oklch(62% 0.0600 134)",
+          "oklch(74% 0.0600 134)",
+          "oklch(86% 0.0456 134)",
+          "oklch(95% 0.0180 134)"
+        ]
+      },
+      "success": {
+        "role": "secondary",
+        "displayName": "薄荷绿",
+        "tonalRamp": [
+          "oklch(15% 0.0405 168)",
+          "oklch(26% 0.0750 168)",
+          "oklch(38% 0.1125 168)",
+          "oklch(50% 0.1425 168)",
+          "oklch(62% 0.1500 168)",
+          "oklch(74% 0.1500 168)",
+          "oklch(86% 0.1140 168)",
+          "oklch(95% 0.0450 168)"
+        ]
+      },
+      "failure": {
+        "role": "tertiary",
+        "displayName": "珊瑚色",
+        "tonalRamp": [
+          "oklch(15% 0.0405 33)",
+          "oklch(26% 0.0750 33)",
+          "oklch(38% 0.1125 33)",
+          "oklch(50% 0.1425 33)",
+          "oklch(62% 0.1500 33)",
+          "oklch(74% 0.1500 33)",
+          "oklch(86% 0.1140 33)",
+          "oklch(95% 0.0450 33)"
+        ]
+      },
+      "partial": {
+        "role": "tertiary",
+        "displayName": "浅琥珀",
+        "tonalRamp": [
+          "oklch(15% 0.0378 75)",
+          "oklch(26% 0.0700 75)",
+          "oklch(38% 0.1050 75)",
+          "oklch(50% 0.1330 75)",
+          "oklch(62% 0.1400 75)",
+          "oklch(74% 0.1400 75)",
+          "oklch(86% 0.1064 75)",
+          "oklch(95% 0.0420 75)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "近墨绿",
+        "tonalRamp": [
+          "oklch(15% 0.0057 178)",
+          "oklch(26% 0.0105 178)",
+          "oklch(38% 0.0158 178)",
+          "oklch(50% 0.0199 178)",
+          "oklch(62% 0.0210 178)",
+          "oklch(74% 0.0210 178)",
+          "oklch(86% 0.0160 178)",
+          "oklch(95% 0.0063 178)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "面板绿",
+        "tonalRamp": [
+          "oklch(15% 0.0070 172)",
+          "oklch(26% 0.0130 172)",
+          "oklch(38% 0.0195 172)",
+          "oklch(50% 0.0247 172)",
+          "oklch(62% 0.0260 172)",
+          "oklch(74% 0.0260 172)",
+          "oklch(86% 0.0198 172)",
+          "oklch(95% 0.0078 172)"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "操作区",
+        "tonalRamp": [
+          "oklch(15% 0.0108 172)",
+          "oklch(26% 0.0200 172)",
+          "oklch(38% 0.0300 172)",
+          "oklch(50% 0.0380 172)",
+          "oklch(62% 0.0400 172)",
+          "oklch(74% 0.0400 172)",
+          "oklch(86% 0.0304 172)",
+          "oklch(95% 0.0120 172)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "分隔线",
+        "tonalRamp": [
+          "oklch(15% 0.0086 171)",
+          "oklch(26% 0.0160 171)",
+          "oklch(38% 0.0240 171)",
+          "oklch(50% 0.0304 171)",
+          "oklch(62% 0.0320 171)",
+          "oklch(74% 0.0320 171)",
+          "oklch(86% 0.0243 171)",
+          "oklch(95% 0.0096 171)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "冷白",
+        "tonalRamp": [
+          "oklch(15% 0.0032 158)",
+          "oklch(26% 0.0060 158)",
+          "oklch(38% 0.0090 158)",
+          "oklch(50% 0.0114 158)",
+          "oklch(62% 0.0120 158)",
+          "oklch(74% 0.0120 158)",
+          "oklch(86% 0.0091 158)",
+          "oklch(95% 0.0036 158)"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "灰绿",
+        "tonalRamp": [
+          "oklch(15% 0.0070 159)",
+          "oklch(26% 0.0130 159)",
+          "oklch(38% 0.0195 159)",
+          "oklch(50% 0.0247 159)",
+          "oklch(62% 0.0260 159)",
+          "oklch(74% 0.0260 159)",
+          "oklch(86% 0.0198 159)",
+          "oklch(95% 0.0078 159)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "辅助文字",
+        "tonalRamp": [
+          "oklch(15% 0.0092 162)",
+          "oklch(26% 0.0170 162)",
+          "oklch(38% 0.0255 162)",
+          "oklch(50% 0.0323 162)",
+          "oklch(62% 0.0340 162)",
+          "oklch(74% 0.0340 162)",
+          "oklch(86% 0.0258 162)",
+          "oklch(95% 0.0102 162)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "页面标题",
+        "purpose": "当前实验或功能"
+      },
+      "title": {
+        "displayName": "区域标题",
+        "purpose": "输入、结果或统计"
+      },
+      "body": {
+        "displayName": "正文",
+        "purpose": "条件与实测说明"
+      },
+      "label": {
+        "displayName": "样本编号",
+        "purpose": "固定宽度的样本索引"
+      }
+    },
+    "shadows": [
+      {
+        "name": "模型菜单",
+        "value": "0 20px 50px #030b09af",
+        "purpose": "使选择面板脱离下方读数。"
+      },
+      {
+        "name": "临时消息",
+        "value": "0 14px 38px #02090764",
+        "purpose": "短时确认刚完成的操作。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "按钮状态",
+        "value": "160ms ease",
+        "purpose": "切换文字、底色和边界。"
+      },
+      {
+        "name": "方阵切换",
+        "value": "460ms",
+        "purpose": "围绕选中输入小幅转动。启用减少动画后立即切换。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "窄手机",
+        "value": "380px"
+      },
+      {
+        "name": "手机",
+        "value": "640px"
+      },
+      {
+        "name": "纵向布局",
+        "value": "879px"
+      },
+      {
+        "name": "紧凑桌面",
+        "value": "1040px"
+      },
+      {
+        "name": "中等桌面",
+        "value": "1200px"
+      },
+      {
+        "name": "大屏",
+        "value": "1550px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "现场重跑",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "重跑当前输入的两版测试。",
+      "html": "<button class=\"ds-button\">现场重跑 Q01</button>",
+      "css": ".ds-button{font:680 14px Geist,'Microsoft YaHei UI',sans-serif;padding:0 17px;min-height:42px;border-radius:9px;cursor:pointer;border:1px solid transparent;transition:background-color .16s ease;color:var(--lime-ink,#19290a);background:var(--lime,#cbf86b)}.ds-button:hover{background:#dcff94;color:#0f1a03}.ds-button:active{background:#acdc4b}:focus-visible{outline:2px solid var(--focus,#ddfba7);outline-offset:3px}"
+    },
+    {
+      "name": "导出",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "保存筛选后的编号和结果。",
+      "html": "<button class=\"ds-button\">导出筛选结果</button>",
+      "css": ".ds-button{font:680 14px Geist,'Microsoft YaHei UI',sans-serif;padding:0 17px;min-height:42px;border-radius:9px;cursor:pointer;border:1px solid transparent;transition:background-color .16s ease;color:var(--ink,#f0f7f4);background:var(--raised,#1b3932);border-color:var(--line,#29443d);font-weight:550}.ds-button:hover{background:var(--hover,#204138);border-color:#64887b}.ds-button:active{border-color:var(--teal,#58e5bb)}:focus-visible{outline:2px solid var(--focus,#ddfba7);outline-offset:3px}"
+    },
+    {
+      "name": "实验导航",
+      "kind": "nav",
+      "refersTo": "nav-active",
+      "description": "当前视图和其他查阅入口。",
+      "html": "<nav class=\"ds-top\"><a href=\"#lab\" aria-current=\"page\">组合实验</a><a href=\"#cover\">覆盖分析</a><a href=\"#cases\">用例库</a></nav>",
+      "css": ".ds-top{display:flex;gap:26px;background:var(--shell,#0b1a17);padding:0 22px}.ds-top a{font:540 15px/64px \"Microsoft YaHei UI\",sans-serif;text-decoration:none;color:var(--secondary,#b5c9c3);border-bottom:3px solid transparent}.ds-top a:hover{color:var(--ink,#f0f7f4)}.ds-top [aria-current]{color:var(--lime,#cbf86b);border-color:currentColor}:focus-visible{outline:2px solid var(--focus,#ddfba7);outline-offset:3px}"
+    },
+    {
+      "name": "记录检索",
+      "kind": "input",
+      "refersTo": "search",
+      "description": "按编号、课程、方法或返回值检索。",
+      "html": "<input class=\"ds-search\" type=\"search\" aria-label=\"搜索用例\" placeholder=\"编号、课程、方法或返回值\">",
+      "css": ".ds-search{border:1px solid var(--line,#29443d);border-radius:9px;color:var(--ink,#f0f7f4);background:var(--panel,#10231f);padding:0 13px;font-size:14px;width:250px;height:42px}.ds-search::placeholder{color:var(--muted,#9ab5ab)}.ds-search:hover{border-color:#617f73}.ds-search:focus{border-color:var(--teal,#58e5bb)}:focus-visible{outline:2px solid var(--focus,#ddfba7);outline-offset:3px}"
+    },
+    {
+      "name": "两两覆盖样本",
+      "kind": "card",
+      "refersTo": "sample",
+      "description": "六个柱形对应当前六因素输入。",
+      "html": "<button class=\"ds-sample\" aria-pressed=\"true\"><b>Q01</b><svg width=\"45\" height=\"24\" viewBox=\"0 0 45 24\" aria-hidden=\"true\"><path d=\"M3 22v-9m16 9v-9m8 9v-9m8 9v-9m8 9v-9\" opacity=\".5\" stroke=\"currentColor\" stroke-width=\"4\"/><path d=\"M11 22V2\" stroke=\"currentColor\" stroke-width=\"5\"/></svg>2 门</button>",
+      "css": ".ds-sample{display:flex;align-items:center;justify-content:space-between;width:220px;padding:0 16px;font:14px \"Microsoft YaHei UI\",sans-serif;border-radius:11px;border:1px solid var(--line,#29443d);background:var(--panel,#10231f);height:70px;color:var(--ink,#f0f7f4)}.ds-sample b{font:650 16px 'Geist Mono',monospace}.ds-sample[aria-pressed=true]{background:#243b24;border-color:#b5e768;color:var(--lime,#cbf86b)}.ds-sample:hover{background:#1b382d;border-color:#5a8270}.ds-sample:active{border-color:var(--lime,#cbf86b)}:focus-visible{outline:2px solid var(--focus,#ddfba7);outline-offset:3px}"
+    },
+    {
+      "name": "条件控制",
+      "kind": "custom",
+      "refersTo": "board",
+      "description": "切换当前课程的学分条件。",
+      "html": "<div class=\"ds-control\"><span>学分</span><div><button>2 学分</button><button aria-pressed=\"true\">3 学分</button></div></div>",
+      "css": ".ds-control{display:flex;align-items:center;gap:20px;font:14px \"Microsoft YaHei UI\",sans-serif;padding:22px;border-radius:15px;background:var(--panel,#10231f);color:var(--secondary,#b5c9c3)}.ds-control div{background:#091a16;padding:3px;border-radius:10px}.ds-control button{border:0;border-radius:7px;padding:9px 16px;color:var(--muted,#9ab5ab);background:none}.ds-control button:hover{background:var(--mid,#142c26)}.ds-control [aria-pressed]{color:#c0ffe7;background:#225241}.ds-control button:active{color:var(--lime,#cbf86b)}:focus-visible{outline:2px solid var(--focus,#ddfba7);outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "课堂排课墙",
+    "overview": "学生改变一个选课条件时，应能同时看到代表这次输入的方块和命中课程。讲解者选中一条样本时，其他人从相同的编号回查原始断言。\n\n三维方阵负责解释输入空间，平铺方阵供逐条查找。两种排列共享当前选择。覆盖分析、用例库和复测沿用这些编号。",
+    "keyCharacteristics": [
+      "先显示输入和结果，原因可逐项展开。",
+      "通过、失败与覆盖缺口均有文字或数字。",
+      "本次运行与存档分开显示。"
+    ],
+    "rules": [],
+    "dos": [
+      "保留样本与全量编号的对应关系。",
+      "尽量让投影画面同时呈现操作和变化结果。"
+    ],
+    "donts": [
+      "避免仅凭颜色传递失败或选中状态。",
+      "不用动态计算或现场重跑覆盖存档值。",
+      "不把未执行的组合描述为测试通过。"
+    ]
+  }
+}

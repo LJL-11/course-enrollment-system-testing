@@ -39,6 +39,8 @@ def main():
     java = [
         "java",
         "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
         "-Duser.language=en",
         "-Duser.country=US",
         "-cp",

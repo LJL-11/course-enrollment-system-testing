@@ -5,11 +5,22 @@
 > | 项 | 内容 |
 > |---|---|
 > | 原始开源项目 | https://github.com/ahmershahdev/course-enrollment-system （MIT License） |
-> | 本仓库用途 | 在线选课系统课堂研讨与组合测试，保留原始业务逻辑 |
+> | 本仓库用途 | 在线选课系统课堂研讨与组合测试的独立修复验证分支 |
 > | 环境 | 推荐 JDK 17 或 21、Maven 3.8+。生成双报告另装 Ant 1.10 并加入 PATH |
 > | 测试范围 | 使用 com.courseenrollment 包，避免引用旧版 src/main/java/model |
 >
 > [小组分支和提交流程](CONTRIBUTING.md) · [组合测试材料](combinatorial-testing/)
+
+## 修复验证工程
+
+当前目录包含独立修复后的业务代码。请在本目录执行以下命令。对照原始行为时请切换到单独的原版测试工程。
+
+```sh
+mvn clean test
+python combinatorial-testing/scripts/run.py fixed
+```
+
+校验目标为原版与修复版测试、输入和断言一致，修复版 365 项通过，并通过 9 轮独立进程重启检查。请使用干净的实验目录，旧版损坏记录不在自动迁移范围内。原版保留了 GitHub 的业务基线。
 
 ## 研讨集成版
 

@@ -20,7 +20,8 @@ def benchmark():
                     str(Path(__file__).with_name("FilterBenchmark.java"))], check=True)
     raw = OUT / "raw.csv"
     with raw.open("wb") as dest:
-        subprocess.run(["java", "-Xms256m", "-Xmx256m", "-Dfile.encoding=UTF-8", "-cp",
+        subprocess.run(["java", "-Xms256m", "-Xmx256m", "-Dfile.encoding=UTF-8",
+                    "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "-cp",
                         str(classes)+os.pathsep+str(OUT), "FilterBenchmark"], stdout=dest, check=True)
     values = defaultdict(list)
     for r in read(raw):

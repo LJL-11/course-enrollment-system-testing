@@ -21,8 +21,9 @@ final class Sandbox {
             throw new IllegalArgumentException("A separate temporary working directory is required");
         }
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
-        var cmd = new ArrayList<>(List.of(java, "-Dfile.encoding=UTF-8", "-Duser.language=en",
-                "-Duser.country=US"));
+        // On Windows, JDK 21 can redirect both streams using GBK even when file.encoding is UTF-8.
+        var cmd = new ArrayList<>(List.of(java, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
+                "-Dstderr.encoding=UTF-8", "-Duser.language=en", "-Duser.country=US"));
         // The parent agent dumps at VM exit. Append each completed child session once.
         String agent = ManagementFactory.getRuntimeMXBean().getInputArguments().stream()
                 .filter(a -> a.startsWith("-javaagent:") && a.contains("jacoco"))

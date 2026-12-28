@@ -18,6 +18,7 @@ Python 脚本只用标准库，按 Python 3.10+ 编写。Java 需要 JDK 17 或 
 
 ```sh
 python combinatorial-testing/scripts/generate.py --out target/generated
+python combinatorial-testing/scripts/audit.py --source target/generated
 python combinatorial-testing/scripts/audit.py
 python combinatorial-testing/scripts/run.py baseline --benchmark
 ```

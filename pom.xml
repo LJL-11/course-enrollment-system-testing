@@ -11,6 +11,7 @@
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
+        <jacoco.version>0.8.11</jacoco.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -67,10 +68,34 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.0.0</version>
-                <!-- Keep the final agent destination relative for Windows paths containing Chinese characters. -->
+                <!-- Use only ASCII relative paths in the Java agent options on Windows. -->
                 <configuration>
-                    <argLine>@{argLine},destfile=target/jacoco.exec</argLine>
+                    <argLine>-javaagent:target/jacoco-agent.jar=destfile=target/jacoco.exec,sessionid=JUnit,includes=com.courseenrollment.* -Dfile.encoding=UTF-8 -Duser.language=en -Duser.country=US</argLine>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <id>stage-test-agent</id>
+                        <phase>process-test-classes</phase>
+                        <goals><goal>copy</goal></goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>org.jacoco</groupId>
+                                    <artifactId>org.jacoco.agent</artifactId>
+                                    <version>${jacoco.version}</version>
+                                    <classifier>runtime</classifier>
+                                    <outputDirectory>${project.build.directory}</outputDirectory>
+                                    <destFileName>jacoco-agent.jar</destFileName>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -96,16 +121,12 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.11</version>
+                <version>${jacoco.version}</version>
                 <configuration>
-                    <destFile>target/jacoco.exec</destFile>
+                    <includes><include>com/courseenrollment/**</include></includes>
                     <dataFile>target/jacoco.exec</dataFile>
                 </configuration>
                 <executions>
-                    <execution>
-                        <id>prepare-agent</id>
-                        <goals><goal>prepare-agent</goal></goals>
-                    </execution>
                     <execution>
                         <id>report</id>
                         <phase>test</phase>
@@ -141,4 +162,4 @@
             </plugin>
         </plugins>
     </build>
-</project> 
+</project>

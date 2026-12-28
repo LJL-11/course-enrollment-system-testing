@@ -1,0 +1,7 @@
+id,requirement,model,group,pairwise,capacity,before,full,setup,action,expected
+CP01,R09,课程容量,有效全组合,是,1,0,否,按上限预置其他学生，本人未选,从学生菜单输入课程编号，读取人数、剩余名额和原始提示,人数0→1，余量1→0。Successfully enrolled in course.
+CP02,R09,课程容量,有效全组合,是,1,1,是,按上限预置其他学生，本人未选,从学生菜单输入课程编号，读取人数、剩余名额和原始提示,人数1→1，余量0→0。Failed to enroll in course. Please check the course ID and try again.
+CP03,R09,课程容量,有效全组合,是,2,1,否,按上限预置其他学生，本人未选,从学生菜单输入课程编号，读取人数、剩余名额和原始提示,人数1→2，余量1→0。Successfully enrolled in course.
+CP04,R09,课程容量,有效全组合,是,2,2,是,按上限预置其他学生，本人未选,从学生菜单输入课程编号，读取人数、剩余名额和原始提示,人数2→2，余量0→0。Failed to enroll in course. Please check the course ID and try again.
+CP05,R09,课程容量,有效全组合,是,30,29,否,按上限预置其他学生，本人未选,从学生菜单输入课程编号，读取人数、剩余名额和原始提示,人数29→30，余量1→0。Successfully enrolled in course.
+CP06,R09,课程容量,有效全组合,是,30,30,是,按上限预置其他学生，本人未选,从学生菜单输入课程编号，读取人数、剩余名额和原始提示,人数30→30，余量0→0。Failed to enroll in course. Please check the course ID and try again.

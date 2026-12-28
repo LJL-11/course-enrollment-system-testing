@@ -1,68 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  实验 3 · Ant 自动化测试脚本（组合测试小组，1 号付嘉一整理）
-  功能：一条命令跑完全部 JUnit5 测试，生成 HTML 测试报告 + HTML 覆盖率报告
-  用法：ant            （默认 all）
-        ant clean      （清理报告）
-        ant report     （只重新生成报告）
-  前置：本机装 Maven 3.8+ 与 JDK 17+，pom.xml 已含 JaCoCo 插件
--->
 <project name="course-enrollment-ant" default="all" basedir=".">
-
     <condition property="maven" value="mvn.cmd" else="mvn"><os family="windows"/></condition>
-    <property name="report.dir"     value="target/ant-reports"/>
-    <property name="surefire.dir"   value="target/surefire-reports"/>
-    <property name="jacoco.dir"     value="target/site/jacoco"/>
-    <property name="pit.dir"        value="target/pit-reports"/>
+    <property name="report.dir" value="target/ant-reports"/>
+    <property name="surefire.dir" value="target/surefire-reports"/>
+    <property name="jacoco.dir" value="target/site/jacoco"/>
 
-    <target name="clean" description="清理 Ant 生成的报告">
+    <target name="clean" description="只清理 Ant 报告">
         <delete dir="${report.dir}"/>
     </target>
 
-    <target name="test" description="通过 Maven 执行全部 JUnit5 测试（含 JaCoCo agent）">
+    <target name="test" description="严格执行全部 JUnit 断言">
         <exec executable="${maven}" dir="." failonerror="true">
-            <arg value="-q"/>
-            <arg value="clean"/>
-            <arg value="test"/>
+            <arg line="-B -ntp clean test"/>
         </exec>
     </target>
 
-    <target name="report" depends="test" description="生成 HTML 测试报告 + HTML 覆盖率报告">
-        <mkdir dir="${report.dir}"/>
-
-        <!-- 1) Surefire XML -> HTML 测试报告（Ant 原生 junitreport） -->
+    <target name="evidence" description="保留失败并生成两份 HTML，供基线调查使用">
+        <!-- Allow JaCoCo to finish on a red baseline. The default target checks XML below. -->
+        <exec executable="${maven}" dir="." failonerror="true">
+            <arg line="-B -ntp clean test -Dmaven.test.failure.ignore=true"/>
+        </exec>
+        <fail message="Missing JaCoCo execution or test output">
+            <condition><not><and>
+                <available file="${jacoco.dir}/jacoco.xml"/>
+                <resourcecount count="0" when="greater">
+                    <fileset dir="${surefire.dir}" includes="TEST-*.xml"/>
+                </resourcecount>
+            </and></not></condition>
+        </fail>
+        <mkdir dir="${report.dir}/junit-html"/>
+        <xslt basedir="${surefire.dir}" destdir="${report.dir}/public-xml"
+              includes="TEST-*.xml" extension=".xml" style="combinatorial-testing/scripts/public-report.xsl"/>
         <junitreport todir="${report.dir}">
-            <fileset dir="${surefire.dir}">
-                <include name="TEST-*.xml"/>
-            </fileset>
+            <fileset dir="${report.dir}/public-xml" includes="TEST-*.xml"/>
             <report format="frames" todir="${report.dir}/junit-html"/>
         </junitreport>
-
-        <!-- 2) 复制 JaCoCo 生成的 HTML 覆盖率报告到统一目录 -->
         <copy todir="${report.dir}/jacoco-html">
             <fileset dir="${jacoco.dir}"/>
         </copy>
-
-        <echo message=""/>
-        <echo message="========== Ant 自动化完成 =========="/>
-        <echo message="HTML 测试报告：${report.dir}/junit-html/index.html"/>
-        <echo message="HTML 覆盖率报告：${report.dir}/jacoco-html/index.html"/>
-        <echo message="=====================================" />
+        <condition property="suite.failed">
+            <resourcecount count="0" when="greater">
+                <fileset dir="${surefire.dir}" includes="TEST-*.xml">
+                    <containsregexp expression="&lt;(failure|error|skipped)( |&gt;|/)"/>
+                </fileset>
+            </resourcecount>
+        </condition>
+        <echo>JUnit  ${report.dir}/junit-html/index.html</echo>
+        <echo>JaCoCo ${report.dir}/jacoco-html/index.html</echo>
+        <echo>此目标只生成证据。是否通过请以 JUnit 断言为准。</echo>
     </target>
 
-    <target name="mutation" description="拓展：运行 PITest 变异测试并复制报告">
+    <target name="report" depends="evidence" description="生成双报告并在失败、出错或跳过时退出非零">
+        <fail if="suite.failed" message="JUnit failures, errors or skipped tests detected. See the two HTML reports."/>
+    </target>
+    <target name="all" depends="report" description="执行、报告并核验 JUnit 结果"/>
+
+    <target name="mutation" description="单独对 Main 和原始 MainTest 运行 PIT">
         <exec executable="${maven}" dir="." failonerror="true">
-            <arg value="-q"/>
-            <arg value="test-compile"/>
-            <arg value="org.pitest:pitest-maven:mutationCoverage"/>
+            <arg line="-B -ntp test-compile org.pitest:pitest-maven:mutationCoverage"/>
         </exec>
         <mkdir dir="${report.dir}/pit-html"/>
-        <copy todir="${report.dir}/pit-html">
-            <fileset dir="${pit.dir}"/>
-        </copy>
-        <echo message="变异测试报告：${report.dir}/pit-html/index.html"/>
+        <copy todir="${report.dir}/pit-html"><fileset dir="target/pit-reports"/></copy>
     </target>
-
-    <target name="all" depends="clean,report" description="一键：清理 -> 测试 -> 双报告"/>
-
 </project>

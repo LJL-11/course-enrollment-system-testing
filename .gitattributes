@@ -1,0 +1,5 @@
+combinatorial-testing/**/*.csv text eol=lf
+combinatorial-testing/**/*.py text eol=lf
+src/test/**/*.java text eol=lf
+*.md text eol=lf
+*.xml text eol=lf

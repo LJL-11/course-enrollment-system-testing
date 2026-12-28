@@ -19,3 +19,7 @@ Thumbs.db
 
 # 运行时生成的数据文件（按需保留 courses.dat / users.dat 的初始版本）
 # data/
+__pycache__/
+*.py[cod]
+/backups/
+/data/*.dat

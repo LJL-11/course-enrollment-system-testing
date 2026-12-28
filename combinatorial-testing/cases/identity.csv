@@ -1,0 +1,5 @@
+id,requirement,model,group,pairwise,sameSurname,sameEmail,setup,action,expected
+ID01,R02,注册查重,有效全组合,是,否,否,先注册一名学生，第二名使用另一个用户名,在真实注册菜单中输入第二名学生信息，核对反馈,Registration successful!
+ID02,R02,注册查重,有效全组合,是,否,是,先注册一名学生，第二名使用另一个用户名,在真实注册菜单中输入第二名学生信息，核对反馈,Email is already registered. Please use a different email.
+ID03,R02,注册查重,有效全组合,是,是,否,先注册一名学生，第二名使用另一个用户名,在真实注册菜单中输入第二名学生信息，核对反馈,Registration successful!
+ID04,R02,注册查重,有效全组合,是,是,是,先注册一名学生，第二名使用另一个用户名,在真实注册菜单中输入第二名学生信息，核对反馈,Email is already registered. Please use a different email.

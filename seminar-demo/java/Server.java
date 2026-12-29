@@ -39,19 +39,26 @@ public final class Server {
     private final String address;
     private final HttpServer http;
 
-    private record Test(String id, String suite, String method) {}
+    private record Test(String id, String suite, String method, boolean mainOnly) {}
+    private final int comparisonCount;
+
+    private void loadTests(String name, boolean mainOnly) throws IOException {
+        for (String line : Files.readAllLines(runtime.resolve(name), UTF_8)) {
+            String[] cols = line.split("\t", -1);
+            if (cols.length != 3 || tests.put(cols[0], new Test(cols[0], cols[1], cols[2], mainOnly)) != null) {
+                throw new IOException("Invalid or duplicate entry in " + name);
+            }
+        }
+    }
 
     private Server(Path runtime, int port) throws Exception {
         this.runtime = runtime;
         root = runtime.getParent();
-        for (String line : Files.readAllLines(runtime.resolve("tests.tsv"), UTF_8)) {
-            String[] cols = line.split("\t", -1);
-            if (cols.length != 3 || tests.put(cols[0], new Test(cols[0], cols[1], cols[2])) != null) {
-                throw new IOException("Invalid or duplicate entry in tests.tsv");
-            }
-        }
+        loadTests("tests.tsv", false);
+        comparisonCount = tests.size();
+        loadTests("extended.tsv", true);
         publicFiles.addAll(Files.readAllLines(runtime.resolve("public.txt"), UTF_8));
-        if (tests.size() != 365 || !publicFiles.contains("00_组合测试查阅.html")) {
+        if (comparisonCount != 365 || tests.size() != 385 || !publicFiles.contains("00_组合测试查阅.html")) {
             throw new IOException("Incomplete build. Unzip the entire classroom project first.");
         }
         http = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 10);
@@ -126,7 +133,7 @@ public final class Server {
                 try {
                     String result;
                     try {
-                        result = runBoth(test);
+                        result = runTest(test);
                     } catch (Exception e) {
                         System.err.println("Failed to run " + test.id() + ": " + e.getMessage());
                         problem(x, 500, "运行未完成。请检查 Java 版本和解压目录，已有快照仍可查看。");
@@ -143,7 +150,7 @@ public final class Server {
                 return;
             }
             if (path.equals("/api/info")) {
-                send(x, 200, "{\"version\":1,\"tests\":" + tests.size()
+                send(x, 200, "{\"version\":1,\"tests\":" + comparisonCount + ",\"mainTests\":" + tests.size()
                         + ",\"java\":" + Json.text(System.getProperty("java.version")) + "}");
                 return;
             }
@@ -172,8 +179,14 @@ public final class Server {
         }
     }
 
-    private String runBoth(Test test) throws Exception {
+    private String runTest(Test test) throws Exception {
         long start = System.nanoTime();
+        if (test.mainOnly()) {
+            String main = run(test, "fixed");
+            long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+            return "{\"id\":" + Json.text(test.id()) + ",\"main\":" + main
+                    + ",\"elapsed\":" + elapsed + "}";
+        }
         Callable<String> task = () -> run(test, "baseline");
         var original = new FutureTask<>(task);
         var worker = new Thread(original, "classroom-baseline");
@@ -204,6 +217,11 @@ public final class Server {
                     Files.copy(item, inputs.resolve(item.getFileName()));
                 }
             }
+            if (test.mainOnly()) {
+                Files.createDirectory(inputs.resolve("extended"));
+                Path extra = Path.of("extended", "filter-supplement.csv");
+                Files.copy(runtime.resolve("cases").resolve(extra), inputs.resolve(extra));
+            }
             String cp = Arrays.asList("seminar.jar", edition + ".jar", "tests.jar", "lib").stream()
                     .map(name -> runtime.resolve(name).toString()
                             + (name.equals("lib") ? java.io.File.separator + "*" : ""))
@@ -212,7 +230,7 @@ public final class Server {
             var log = work.resolve("process.txt");
             Process child = new ProcessBuilder(javaBin.toString(), "-Dfile.encoding=UTF-8",
                     "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
-                    "-Dcourse.filter.group=classroom",
+                    "-Dcourse.filter.group=" + (test.mainOnly() ? "all" : "classroom"),
                     "-Duser.language=en", "-Duser.country=US", "-Xmx192m", "-cp", cp,
                     "classroom.Probe", test.id(), test.suite(), test.method())
                     .directory(work.toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();

@@ -147,6 +147,7 @@ function renderMember() {
         <div class="personal-outcome">${bar("原版通过", m.tests - m.failed, m.tests, "metal")}${bar("修复版通过", m.tests, m.tests, "accent")}</div>
         <h3>规则与边界</h3><p>${esc(m.rule)}</p>
         <h3>建议核对</h3><p>${esc(m.hint)}</p>
+        ${["03", "08"].includes(m.n) ? `<p>${m.n === "03" ? "隋咏轩负责执行与分析。主分支课程管理共 115 项，含新增 20 项。" : "周涛负责拓展用例生成。新增 20 项计入课程管理模块。"} ${act("study", "", "查看筛选拓展" + icon("arrow", 16))}</p>` : ""}
         <p class="related-list">${m.problems.length ? "关联问题　" + m.problems.map(bugRef).join(" ") : "当前范围内没有失败断言。"}</p>
         ${m.related.length ? `<p class="cross">另由 Main 执行　${m.related.map((id) => ref(id)).join(" ")}</p>` : ""}<div class="actions-row">${act("member-cases", m.n, "查看 " + m.tests + " 项记录", "button primary")}${act("role-export", m.n, icon("download", 16) + "成员明细", "button")}${brief ? link(brief, "模块材料") : ""}</div>`;
   $$(".person-button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === m.n)));
@@ -167,7 +168,7 @@ function renderTeam() {
   const pics = data.extras.filter((p) => p.startsWith("07_执行证据/截图/") && p.endsWith(".png"));
   const sources = data.extras.filter((p) => p.startsWith("08_源码与复现/") && /\.(zip|md|patch|txt)$/.test(p));
   $("#team").innerHTML = `
-      <div class="title-row"><div class="section-title"><h1>分工与证据</h1><span class="total-label">10 个模块 · 12 个测试类</span></div>
+      <div class="title-row"><div class="section-title"><h1>分工与证据</h1><span class="total-label">课堂对照 365 项 · 主分支 ${study.tests} 项全通过</span></div>
       <div class="utilities">${link("10_分工与要求核验.html", "按分工验收", "button")}${act("reports", "", "原始报告 " + icon("down", 16), "button primary")}</div></div>
       <div class="team-grid">
           <div class="roster"><div class="roster-head"><span>分工</span><span>模块</span><span>执行</span><span>原版失败</span><span></span></div>
@@ -177,17 +178,18 @@ function renderTeam() {
       <p class="desc after-roster">分工来自课堂研讨分工表。数字按测试类归属统计，CL02–CL05 从 Main 入口执行，另标关联需求，不重复计数。个人贡献由组内据实确认。</p>
       <div class="wide-section" id="reports">
         <div class="part-title"><h2>执行报告</h2>${act("classcov", "", "查看各类覆盖率 " + icon("arrow", 16))}</div>
-        <div class="report-list">${["原版", "修复版"]
+        <div class="report-list">${["原版", "修复版", "主分支"]
           .map((edition, i) => {
             const root = "07_执行证据/" + edition + "/";
-            const s = data.units[i],
+            const s = i === 2 ? study.suites : data.units[i],
               passed = s.reduce((v, r) => v + Number(r.passed), 0),
               failed = s.reduce((v, r) => v + Number(r.failed), 0);
-            return `<div class="report-line"><h3>${edition}<code>${i ? "fd8d4b8" : "0e98747"}</code></h3><span>通过 <b class="pass">${passed}</b>　失败 <b class="${failed ? "fail" : ""}">${failed}</b>　错误 0　跳过 0</span>
+            return `<div class="report-line"><h3>${edition}<code>${["0e98747", "fd8d4b8", "main"][i]}</code></h3><span>通过 <b class="pass">${passed}</b>　失败 <b class="${failed ? "fail" : ""}">${failed}</b>　错误 0　跳过 0</span>
             <div class="actions-row">${link(root + "junit-html/index.html", "JUnit")}${link(root + "jacoco-html/index.html", "JaCoCo")}${link(root + "csv/junit.csv", "明细 CSV", "external", "download")}</div></div>`;
           })
           .join("")}</div>
-        ${coverageTable()}
+        <p class="desc">主分支增加 6 条高阶和 14 条边界用例。${act("study", "", "查看筛选拓展" + icon("arrow", 16))}</p>
+        <h3>课堂对照覆盖率</h3>${coverageTable()}
         <p class="desc">统计范围为 com.courseenrollment 及其子包。两版分支总数不同，修复版的分支覆盖率略低。行覆盖率反映执行范围，无法代替断言结果。</p>
         <div class="actions-row">${link("07_执行证据/现场重跑核验.csv", "365 项独立重跑记录")}${link("07_执行证据/修复版/连续重启验证.json", "9 轮启动与状态检查")}${data.bench.length ? act("benchmark", "", "筛选计时 " + icon("clock", 16)) : ""}${has("07_执行证据/Main变异测试/index.html") ? act("pit", "", "变异测试（可选） " + icon("code", 16)) : ""}</div>
       </div>
@@ -222,7 +224,7 @@ on("benchmark", () =>
     `<p>分别对 Q01、Q06 和三个课程规模测量。每组预热 30 次，再记录 101 次。P50 为中位数，P95 为第 95 百分位。单位为毫秒。</p>
    <div class="table-wrap"><table class="table"><thead><tr><th>输入</th><th>目录</th><th>命中</th><th>P50</th><th>P95</th></tr></thead><tbody>
    ${data.bench.map((v) => `<tr><td>${ref(v.case_id)}</td><td>${v.courses}</td><td>${v.hits}</td><td>${v.p50_ms}</td><td>${v.p95_ms}</td></tr>`).join("")}</tbody></table></div>
-   <p class="desc">独立计时实验，只反映本机该次单线程筛选，未测量网络、并发或端到端响应。本表未计入 365 项测试。</p>${link("07_执行证据/筛选耗时/raw.csv", "606 次原始测量")}`,
+   <p class="desc">原版在本机单线程筛选的独立计时，未测量网络、并发或端到端响应。计时次数不计入 JUnit 测试项数。</p>${link("07_执行证据/筛选耗时/raw.csv", "606 次原始测量")}`,
   ),
 );
 on("pit", () =>

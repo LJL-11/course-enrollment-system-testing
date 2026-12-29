@@ -19,7 +19,8 @@ function route() {
   if (page === "cover") renderCover();
   if (page === "cases") {
     if (sub && lookup[sub]) query = { ...qDefault(), text: sub };
-    renderCases();
+    if (sub === "study" || additions.has(sub)) renderStudy();
+    else renderCases();
   }
   if (page === "bugs") {
     if (sub && problemMap[sub]) {
@@ -35,6 +36,7 @@ function route() {
   }
   window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   if (page === "cases" && sub && lookup[sub]) openRecord(sub);
+  if (page === "cases" && additions.has(sub)) openStudyRecord(sub);
 }
 function go(section) {
   if (location.hash !== "#" + section) history.pushState(null, "", "#" + section);
@@ -57,7 +59,7 @@ async function detectLive() {
   try {
     const res = await fetch("/api/info", { cache: "no-store" });
     const info = await res.json();
-    if (!res.ok || info.version !== 1 || info.tests !== all.length) return;
+    if (!res.ok || info.version !== 1 || info.tests !== all.length || info.mainTests !== study.tests) return;
     live = info;
     $("#mode").classList.add("connected");
     $("#mode").innerHTML = icon("live") + `<span id="modeLabel">Java 已连接</span>`;
@@ -65,8 +67,7 @@ async function detectLive() {
     if ($("#runOutput") && dialog.open) {
       const key = $("#runOutput").dataset.key;
       const flag = $('#detailBody [data-action="info"]');
-      if (flag)
-        flag.outerHTML = act("run", key, icon("play") + "现场重跑两版", "button primary", 'id="runButton"');
+      if (flag) flag.outerHTML = runControl(key);
     }
   } catch {
     /* Local execution is optional. The snapshot always stays usable. */
@@ -76,12 +77,12 @@ on("info", () =>
   showDetail(
     live ? "本机 Java 已连接" : "正在查阅离线记录",
     live
-      ? `<p>本机 Java ${esc(live.java)} 可重跑 365 项测试。选择用例，点击“现场重跑两版”。原版与修复版分别在临时目录执行同一个 JUnit 测试，结束后清理本次数据。</p>
+      ? `<p>本机 Java ${esc(live.java)} 可重跑 ${live.mainTests} 个测试编号。课堂对照的 ${live.tests} 项分别执行原版和修复版，新增 ${additions.size} 项仅运行主分支。每次执行均使用独立的临时目录。</p>
     <p>页面中的初始数字来自已存档的报告。新执行的值在用例详情中单独显示。关闭启动窗口即可停止服务。</p>`
       : `<p>当前页面可离线切换条件、计算覆盖、检索记录、查看问题并导出明细。课程命中结果来自 Java 接口的执行快照。</p>
     <h3>需要现场执行时</h3><ol><li>将交付包完整解压，并确认电脑可使用 Java 17 或 21。</li>
     <li>Windows 双击同目录的 <code>00_现场运行.cmd</code>。macOS 或 Linux 运行 <code>sh 00_现场运行.sh</code>。</li>
-    <li>在自动打开的本机页面选择用例，点击“现场重跑两版”。服务仅监听本机地址，关闭启动窗口即停止。</li></ol>
+    <li>在本机页面选择用例，点击“现场重跑两版”或“重跑主分支”。服务仅监听本机地址，关闭启动窗口即停止。</li></ol>
     <p class="desc">若只拷贝本页，实验与数据仍可用。打开外部报告需要保留相邻目录。</p>`,
   ),
 );
@@ -165,11 +166,11 @@ const tourSteps = [
     },
   ],
   [
-    "从两两覆盖走向三因素",
-    "加入 F30 后二元覆盖保持 60/60，三元覆盖从 110 提升到 122。",
+    "补充四条高阶用例",
+    "二元覆盖保持 60/60，三元覆盖从 110/160 提升至 150/160。点开筛选分支覆盖，可查看边界用例。",
     () => {
       setCover(1);
-      coverage.used.add("F30");
+      useFilterPlan();
       go("cover");
     },
   ],
@@ -201,7 +202,7 @@ const tourSteps = [
   ],
   [
     "核对小组证据",
-    "打开两版 JUnit 和 JaCoCo 报告。42 项原版失败归为 24 组，修复版 365 项全部通过。",
+    "课堂对照保留原版 42 项失败和修复版 365 项通过。主分支新增 20 项，385 项全部通过。",
     () => {
       go("team");
       $("#reports").scrollIntoView({ block: "start" });

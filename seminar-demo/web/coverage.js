@@ -56,9 +56,14 @@ function renderCover() {
   const lose = m.valid - c.active.length;
   const failed = c.active.filter((r) => r.status === "失败");
   const shown = [...c.used].filter((id) => !c.sampleIds.includes(id));
+  const plan = filterPlan(c);
+  const selected = plan && c.used.size === plan.samples.length + plan.steps.length &&
+    [...plan.samples, ...plan.steps.map((s) => s.ref)].every((id) => c.used.has(id));
   const snapshot =
-    c.mi === 1
-      ? "初始 6 条样本覆盖全部二元取值，但缺少 50 种三元组合。加入 F30 能补上其中 12 种。"
+    plan
+      ? selected
+        ? `三元覆盖率从 ${pct(plan.before, plan.total)} 提升至 ${pct(plan.after, plan.total)}，新增 ${plan.after - plan.before} 种组合，仍有 ${plan.total - plan.after} 种未覆盖。`
+        : `初始 ${plan.samples.length} 条样本的三元覆盖率为 ${pct(plan.before, plan.total)}。补充 ${plan.steps.length} 条高阶用例后可达 ${pct(plan.after, plan.total)}。`
       : c.mi === 4
         ? "5 条两两样本都通过，遗漏了 EN02。加入这条用例，核对学生菜单在时间冲突时的表现。"
         : c.mi === 6
@@ -103,9 +108,9 @@ function renderCover() {
         ${bar("二元取值对", c.full2.size, c.total2.size, "sample")}
         ${c.total3.size ? bar("三元取值组合", c.full3.size, c.total3.size, "accent") : "<p class='desc'>只有两个因素，无三元组合。</p>"}
         <div class="partial-summary">${c.active.length ? `比全量少跑 <b>${lose}</b> 条，缩减 <b>${pct(lose, +m.valid)}</b>。原版失败 <b class="${failed.length ? "fail" : ""}">${failed.length}</b> 项。` : "当前集合为空。请勾选样本或恢复初始样本。"}</div>
-        <p class="desc">${snapshot}</p>
+        <p class="desc" role="status">${snapshot}</p>
         <div class="add-block">
-          <h3>尝试补测</h3>${
+          <div class="part-title"><h3>尝试补测</h3>${plan ? act("apply-study", "", selected ? "已载入高阶用例" : `载入 ${plan.steps.length} 条高阶用例`, "text-button", selected ? "disabled" : "") : ""}</div>${
             gain
               ? `<div class="controls">${select(
                   "gainChoice",
@@ -116,11 +121,12 @@ function renderCover() {
                   ]),
                   c.extra,
                 )}${act("extra", c.extra, icon("plus", 16) + "加入", "button primary", 'id="plus"')}</div>
-          <p class="desc">优先补齐二元取值，再按能新增的三元组合数排序。增量随当前集合变化。</p>`
+          <p class="desc">${plan ? `高阶方案沿用初始样本，依次加入 ${plan.steps.map((s) => s.ref).join("、")}。` : "优先补齐二元取值，再按能新增的三元组合数排序。增量随当前集合变化。"}</p>`
               : "<p>全部有效组合已加入。</p>"
           }
         </div>
         ${c.active.length ? `<div class="actions-row">${act("inspect-active", "", "在用例库查看 " + c.active.length + " 条" + icon("arrow", 16))}${c.full3.size < c.total3.size ? act("missing", "", "查看三元缺口") : ""}</div>` : ""}
+        ${plan ? act("study", "", "查看筛选分支覆盖 " + predicateRatio("supplement") + icon("arrow", 16)) : ""}
       </div>
     </div>
     <div class="counterexample">

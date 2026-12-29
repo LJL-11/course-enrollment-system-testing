@@ -181,6 +181,61 @@
 .cover-side .actions-row {
   margin-top: 22px;
 }
+.cover-side > [data-action="study"],
+.study-summary .text-button {
+  margin-top: 10px;
+}
+.study-summary {
+  margin-top: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(2 * var(--space));
+}
+.study-summary > div {
+  min-width: 0;
+}
+.study-summary .counter {
+  margin: 15px 0;
+}
+.study-summary .desc {
+  min-height: 3.5em;
+}
+.study-list .desc {
+  margin: 10px 0 16px;
+}
+#reports .desc + h3 {
+  margin: 20px 0 10px;
+}
+#extraMatches {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+@media (max-width: 860px) {
+  .study-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space);
+  }
+  .study-summary .desc {
+    min-height: 0;
+  }
+}
+@media (max-width: 620px) {
+  #studyResults th:nth-child(2),
+  #studyResults td:nth-child(2) {
+    display: none;
+  }
+  #studyResults th,
+  #studyResults td {
+    white-space: normal;
+    padding: 9px 5px;
+    font-size: 14px;
+  }
+  #studyResults td:first-child,
+  #studyResults td:nth-child(4),
+  #studyResults td:last-child {
+    white-space: nowrap;
+  }
+}
 .miss-list > div {
   display: flex;
   align-items: center;

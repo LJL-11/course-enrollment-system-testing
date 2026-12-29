@@ -6,6 +6,7 @@ from xml.etree import ElementTree as ET
 import json
 import os
 from pathlib import Path
+from verify_evidence import MAIN, STUDY, check_study, inputs
 
 HERE = Path(__file__).resolve().parent
 B = Path(os.environ.get("SEMINAR_BASE", HERE.parent))
@@ -445,6 +446,20 @@ def mutation_info(root):
     }
 
 
+def load_study():
+    evidence = OUT / "07_执行证据"
+    source = F / "combinatorial-testing"
+    if (evidence / MAIN / "csv/junit.csv").is_file():
+        folder, study, supplement = evidence / MAIN / "csv", evidence / STUDY, None
+    else:
+        folder, study = source / "results/main", source / "results"
+        supplement = source / "cases/extended/filter-supplement.csv"
+    study_data = check_study(study, info(folder, "junit"), inputs(source / "cases"), supplement)
+    study_data["suites"] = read(folder / "suites.csv")
+    study_data["metrics"] = read(folder / "coverage.csv")[0]
+    return study_data
+
+
 def load():
     if not __debug__:
         raise RuntimeError("Do not skip the evidence checks with python -O")
@@ -481,6 +496,7 @@ def load():
             assert sorted(actual) == sorted(w["witnesses"].split()) and actual, (m, w, actual)
     return dict(
         cases=CASES,
+        study=load_study(),
         extra=EXTRA,
         models=MODELS,
         members=MEMBERS,

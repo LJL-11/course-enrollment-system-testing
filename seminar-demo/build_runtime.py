@@ -103,8 +103,23 @@ def compile_runtime(base, fixed, runtime):
     )
     index = "".join("\t".join(row) + "\n" for row in indices[0])
     (runtime / "tests.tsv").write_text(index, encoding="utf-8")
+    # A parameterized test's invocation index depends on the selected group.
+    # Keep the 365 original selectors (including FL01–04) in classroom order.
+    full = csv_rows(runtime.parent / "07_执行证据/主分支/csv/junit.csv")
+    selectors = {row["id"]: (row["id"], row["suite"], row["method"]) for row in full}
+    supplement = base / cases / "extended/filter-supplement.csv"
+    new_ids = [row["id"] for row in csv_rows(supplement)]
+    shared = {row[0] for row in indices[0]}
+    require(
+        len(shared) == 365 and len(full) == len(selectors) == 385 and len(new_ids) == 20
+        and set(new_ids) == selectors.keys() - shared,
+        "Expected 365 comparison tests plus 20 distinct main-only tests",
+    )
+    extra = "".join("\t".join(selectors[key]) + "\n" for key in new_ids)
+    (runtime / "extended.tsv").write_text(extra, encoding="utf-8")
     archive(base / "target/test-classes", runtime / "tests.jar")
-    (runtime / "cases").mkdir(exist_ok=True)
+    (runtime / "cases/extended").mkdir(parents=True, exist_ok=True)
+    copy2(supplement, runtime / "cases/extended" / supplement.name)
     for file in sorted((base / cases).glob("*.csv")):
         copy2(file, runtime / "cases" / file.name)
 

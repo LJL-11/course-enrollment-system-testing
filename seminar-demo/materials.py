@@ -242,6 +242,43 @@ def report_links(prefix=""):
     )
 
 
+def filter_summary(data, out, prefix=""):
+    study = data["study"]
+    plan = study["progress"]["6"]
+    hits = study["groups"]["supplement"]
+    path = EVIDENCE + "/课程筛选拓展/"
+    files = [
+        (EVIDENCE + "/主分支/junit-html/index.html", "主分支 JUnit"),
+        (EVIDENCE + "/主分支/jacoco-html/index.html", "主分支 JaCoCo"),
+        (path + "course-filter-analysis.md", "研讨分析原文（第 6、7 节）"),
+        (path + "filter-supplement.csv", "新增 20 条输入"),
+        (path + "course-filter-execution.csv", "106 条筛选实测"),
+        (path + "course-filter-coverage.csv", "六组分支覆盖"),
+        (path + "现场重跑核验.csv", "新增用例重跑核验"),
+    ]
+    text = (
+        f"<h2>主分支回归 {study['tests']} 项全部通过</h2>"
+        "<p>隋咏轩负责执行与分析，周涛负责生成拓展用例。主分支在 365 项课堂对照基础上，"
+        "增加 6 条高阶用例和 14 条边界用例。课程管理测试从 95 项增至 115 项，新增用例只统计一次。</p>"
+        f"<p>六因素初始样本覆盖 {plan['before']}/{plan['total']} 种三元组合（68.75%）。"
+        f"补充 4 条高阶用例后覆盖 {plan['after']}/{plan['total']} 种（93.75%），提高 25 个百分点。"
+        "另 2 条高阶用例用于三因素模型。</p>"
+    )
+    text += table(
+        ["高阶用例", "对应输入", "新增三元组合", "累计覆盖", "覆盖率"],
+        [(link(prefix + PAGE + "#cases/" + s["id"], s["id"]), s["ref"], s["gain"],
+          f"{s['hit']}/{plan['total']}", pct(s["hit"], plan["total"])) for s in plan["steps"]],
+    )
+    text += (
+        "<p>六因素两两样本和 64 条全量输入均命中 23/28 个高级筛选分支。"
+        f"加入边界测试的补充组共 {hits['tests']} 条，命中 {hits['predicate_branches_hit']}/"
+        f"{hits['predicate_branches_total']} 个分支。补充组含 20 条新增用例和 4 条已计入课堂对照的 FL 场景。"
+        "例如 SB09 以空关键词查到全部 5 门课，SB11 只查有余位的课，返回 2 门。</p>"
+    )
+    return text + bar(link(prefix + PAGE + "#cases/study", "查看筛选拓展", True),
+                      *(link(prefix + file, label) for file, label in files if (out / file).is_file()))
+
+
 def member_files(data, out, cases):
     dest = out / ROLE
     dest.mkdir(parents=True, exist_ok=True)
@@ -301,18 +338,19 @@ def member_files(data, out, cases):
             (detail(t) for t in tests),
         )
         body = (
-            f'<p class="lead">{e(m["cls"])}　·　{m["tests"]} 项执行，原版 {m["tests"] - m["failed"]} 项通过、'
+            f'<p class="lead">{e(m["cls"])}　·　{m["tests"]} 项课堂对照，原版 {m["tests"] - m["failed"]} 项通过、'
             f"{m['failed']} 项失败，修复版 {m['tests']} 项通过。</p>"
         )
         body += bar(
             link("../" + PAGE + "#team/" + n, "打开模块", True),
-            link(stem + ".csv", "本模块全部执行明细"),
+            link(stem + ".csv", "本模块课堂对照明细"),
             link("../" + PAGE + "#lab/" + focus.split()[0], "在实验页打开示例"),
             link("../" + CHECK, "小组数据核对"),
             link("../" + REVIEW, "分工与要求核验"),
         )
         body += "<h2>核对要点</h2><p>" + e(m["rule"]) + "</p><p>" + e(discussion) + "</p>"
         if n in ("03", "08"):
+            body += filter_summary(data, out, "../")
             body += "<h2>课程筛选的两组实验</h2>" + model_table(data, True)
             body += "<p>3 因素版单独执行 4 条抽样和 8 条全量。6 因素版单独执行 6 条抽样和 64 条全量，两轮共 82 条，另有 4 条接口补充场景。六因素的精确缩减率是 90.625%。</p>"
             body += bar(
@@ -323,7 +361,7 @@ def member_files(data, out, cases):
         if n in ("07", "01", "02"):
             body += "<h2>小组测试数据</h2>" + report_table(data) + coverage_line() + report_links("../")
         if n == "08":
-            body += "<h3>重新生成与验算</h3><pre>python combinatorial-testing/scripts/generate.py --out target/generated\npython combinatorial-testing/scripts/audit.py --source target/generated</pre>"
+            body += "<h3>重新生成与验算</h3><pre>python combinatorial-testing/scripts/generate.py --out target/generated\npython combinatorial-testing/scripts/course_filter_study.py --root target/generated\npython combinatorial-testing/scripts/audit.py --source target/generated</pre>"
             body += "<p>在源代码根目录运行。导出文件分 cases、analysis 两组。analysis/witnesses.csv 列出 245 个可行二元取值对的全部见证。两组筛选数据在 filter3.csv 与 filter6.csv。</p>"
         if n == "04":
             body += (
@@ -452,9 +490,9 @@ def page_model(data, out):
     )
     body += "<p>三因素的四行取 (a, b, a 异或 b)。六因素从每列三个 0 和三个 1 的平衡列中选择，固定首行 010000，同时要求至少五种不同的课程返回结果。每个候选集都重新核算取值对。</p>"
     body += "<h3>为什么五行不够</h3><p>若五行能覆盖任意两列的四种取值，每列至少要有两个 0 和两个 1。把含三个 1 的列翻转，不改变两两覆盖性。每列现在只有两个 1，可选列数 C(5,2)＝10。相同列缺失 01、10，不能重复。遍历 C(10,6)＝210 个候选集合，无解。若更少行可行，重复补到五行也应可行。实际六行给出可行上界，于是本例的最小行数是六。</p>"
-    body += "<h3>覆盖强度的边界</h3><p>六因素共有 C(6,2)×4＝60 个二元取值对和 C(6,3)×8＝160 个三元组合。Q01–Q06 分别覆盖 60 和 110 个。另加 F30 可补 12 个，尚缺 38 个。F04、F35、F61 作为各自单独的第七行也有相同增益。这些增量不能直接相加。</p>"
+    body += "<h3>覆盖强度的边界</h3><p>六因素共有 C(6,2)×4＝60 个二元取值对和 C(6,3)×8＝160 个三元组合。Q01–Q06 分别覆盖 60 和 110 个。另加 F30 可补 12 个，尚缺 38 个。F04、F35、F61 作为各自单独的第七行也有相同增益。这些增量不能直接相加。主分支依次补入 F04、F30、F51、F61，去重后分别增加 12、12、9、7 种，三元覆盖从 110/160（68.75%）升至 150/160（93.75%）。</p>"
     body += bar(
-        link(PAGE + "#cover", "交互核对 60 对与三元缺口", True), link(PAGE + "#cases/F30", "打开 F30")
+        link(PAGE + "#cover", "交互核对 60 对与三元缺口", True), link(PAGE + "#cases/F30", "打开 F30"), link(PAGE + "#cases/study", "查看高阶与边界测试")
     )
     body += "<h2>从 11 个模型核对范围</h2>" + model_table(data)
     body += "<p>各模型分别统计，避免把不同模块的“0”和“1”当成同一取值。11 个模型的原始输入共 202 条。作业中排除未提交却已批改的 4 种状态，剩 198 条有效输入。抽样保留 61 条，覆盖全部 245 个可行取值对。这个缩减率只比较选择规模，实验仍执行了全量复核。</p>"
@@ -528,18 +566,19 @@ def page_issues(data, out, cases):
 def page_check(data, out):
     body = '<p class="lead">本页按原版业务代码和独立修复版列出相同测试集的统计。结果可从两套 JUnit 与 JaCoCo 报告复核。</p>'
     body += bar(link(REVIEW, "按分工核对生成与执行"), link(PLAN, "测试计划"))
-    body += "<h2>执行与覆盖率</h2>" + report_table(data) + coverage_line() + report_links()
+    body += filter_summary(data, out)
+    body += "<h2>课堂对照的执行与覆盖率</h2>" + report_table(data) + coverage_line() + report_links()
     body += """<h2>区分三个统计范围</h2>
     <ul>
       <li><strong>样本设计。</strong>11 个模型，198 条有效输入，61 条两两样本。样本中原版失败 5 条，分别来自注册查重和学习计划。六因素筛选单独统计为 64 选 6，精确缩减 90.625%。</li>
       <li><strong>表驱动用例。</strong>198 条有效输入、10 条单独执行的筛选样本，加 42 条补充场景，合计 250 条。原版 215 条通过、35 条失败。61 条样本已计入，不能再加一次。</li>
-      <li><strong>完整 JUnit。</strong>250 条加 115 项直接断言，合计 365 项。直接断言包含原仓库 MainTest 16 项、本地已有认证测试 63 项、其他直接断言 36 项。原版另外 7 项失败均来自该认证测试，合计 42 项。</li>
+      <li><strong>课堂对照 JUnit。</strong>250 条加 115 项直接断言，合计 365 项。直接断言包含原仓库 MainTest 16 项、本地已有认证测试 63 项、其他直接断言 36 项。原版另外 7 项失败均来自该认证测试，合计 42 项。</li>
     </ul>
     <p>原版 42 项失败归为 24 组。B12、B15、B21、B22、B24 为本轮建模约定，其他 19 组按实现或一致性问题记录。缺陷组数、失败断言数、分支覆盖率反映不同问题。</p>"""
     chart = EVIDENCE + "/截图/10_十一模型覆盖对照.png"
     if (out / chart).is_file():
         body += bar(link(chart, "11 个模型覆盖对照图"), link(PAGE + "#cover", "逐对核查覆盖"))
-    body += "<h2>模块核对清单</h2>"
+    body += "<h2>课堂对照的模块核对清单</h2>"
     body += table(
         ["分工", "研讨任务", "表驱动", "JUnit 总量", "原版通过", "原版失败", "复测通过", "数据"],
         [
@@ -560,11 +599,11 @@ def page_check(data, out):
     body += '<p class="note">按测试类归属合计。CL02–CL05 均在 MainWorkflowTest 执行，关联需求另记。多项断言可能指向同一个原因。分工表不代替个人实际工作说明。</p>'
     body += "<h2>适合课堂验证的两组数据</h2>"
     body += model_table(data, True)
-    body += "<p>先看 Q01 的两门课程，再看 Q06 的一门课程，然后加入 F30。接着对照 EN02 与 EN10，解释为什么即使任意两个因素都覆盖，仍可能漏掉更高阶条件触发的错误。选课模型的 5 条抽样全部通过，16 条全量有 1 条失败。</p>"
+    body += "<p>先看 Q01 的两门课程，再看 Q06 的一门课程，然后载入 4 条高阶用例。接着对照 EN02 与 EN10，解释为什么即使任意两个因素都覆盖，仍可能漏掉更高阶条件触发的错误。选课模型的 5 条抽样全部通过，16 条全量有 1 条失败。</p>"
     body += bar(
         link(PAGE + "#lab/Q01", "Q01"),
         link(PAGE + "#lab/Q06", "Q06"),
-        link(PAGE + "#cases/F30", "F30"),
+        link(PAGE + "#cases/study", "筛选拓展"),
         link(PAGE + "#lab/EN02", "EN02"),
         link(PAGE + "#lab/EN10", "EN10"),
     )
@@ -606,6 +645,7 @@ def page_guide(data, out):
         link(REVIEW, "按分工验收"),
         link(PLAN, "测试计划"),
         link(PAGE + "#team", "分工与证据"),
+        link(PAGE + "#cases/study", "主分支筛选拓展"),
         link(CHECK, "汇总数字"),
         link(ISSUES, "问题复测"),
         link(MODEL, "模型规则"),
@@ -638,7 +678,10 @@ def page_guide(data, out):
                 link(PAGE + "#cover", "选择专业与学分"),
                 "四种取值均有对应样本。取消一个样本后观察覆盖损失，再恢复初始集合。",
             ),
-            ("三元缺口", "加入 F30", "二元覆盖仍为 60/60，三元覆盖从 110/160 提升至 122/160。"),
+            ("高阶补测", link(PAGE + "#cover", "载入 4 条高阶用例"),
+             "二元覆盖仍为 60/60，三元覆盖从 110/160（68.75%）提升至 150/160（93.75%）。"),
+            ("边界测试", link(PAGE + "#cases/study", "查看筛选拓展"),
+             "补充组 24 条全部通过，筛选分支达到 28/28。打开 SB09 或 SB11 可重跑主分支。"),
             (
                 "漏检实例",
                 link(PAGE + "#lab/EN02", "EN02") + "、" + link(PAGE + "#lab/EN10", "EN10"),
@@ -647,7 +690,7 @@ def page_guide(data, out):
             (
                 "修复复测",
                 link(PAGE + "#bugs/B08", "B08") + " 与 " + link(PAGE + "#team", "报告"),
-                "修复版两处都拒绝。报告可见 365 次执行，原版失败 42 项，复测全部通过。",
+                "课堂对照各 365 项，原版失败 42 项，修复版全部通过。主分支另含 20 项，385 项全部通过。",
             ),
         ],
     )
@@ -655,7 +698,7 @@ def page_guide(data, out):
         file for file in (out / "08_源码与复现").glob("*") if file.suffix in (".md", ".zip", ".patch")
     )
     if attachments:
-        body += "<h2>用例工作簿与项目文件</h2>" + bar(
+        body += "<h2>课堂对照工作簿与项目文件</h2>" + bar(
             *(link(file.relative_to(out).as_posix(), file.stem.split("_", 1)[-1]) for file in attachments)
         )
     body += """<h2>从源码复现</h2>
@@ -665,9 +708,9 @@ def page_guide(data, out):
 python combinatorial-testing/scripts/run.py baseline --benchmark</pre>
     <p>原版保留失败现场。严格执行 <code>mvn clean test</code> 或 <code>ant</code> 返回非零，预期有 42 项断言失败。证据脚本会核对失败编号与输出，新增失败、漏跑、意外通过、错误和跳过均不能静默通过。</p>
     <h3>修复验证工程</h3>
-    <pre>mvn clean test
+    <pre>python combinatorial-testing/scripts/run.py main
 python combinatorial-testing/scripts/run.py fixed</pre>
-    <p>严格运行应为 365 项全部通过。复现脚本还会检查 9 轮启动。生成结果位于 <code>target/evidence</code>，历史快照保留在 <code>combinatorial-testing/results</code>。无 Ant 时可加 <code>--maven</code>，JUnit 为 XML、JaCoCo 为 HTML。</p>
+    <p>主分支默认回归 385 项通过，课堂对照 fixed 为 365 项通过并检查 9 轮启动。每次构建会清空 target，如需保留两组结果，请分目录执行或先保存报告。生成结果位于 <code>target/evidence</code>，历史快照保留在 <code>combinatorial-testing/results</code>。无 Ant 时可加 <code>--maven</code>，JUnit 为 XML、JaCoCo 为 HTML。</p>
     <h3>构建与材料边界</h3>
     <p>详细构建方法见源码的 <code>seminar-demo/README.md</code>。运行现场版无需安装 Node、Maven 或 Python。课堂测试使用合成数据，不携带仓库历史账号和运行目录。需要测试命令行程序时，先在新的源码目录运行，避免将旧数据混入结果。</p>"""
     body += "<h2>分工材料</h2>" + bar(
@@ -924,8 +967,9 @@ def page_review(data, out, totals):
         body += (
             "<p>当前仅装入结果快照，未提供两版原始 XML，无法核验执行明细。请从两份 Ant 输出重新组装。</p>"
         )
+    body += filter_summary(data, out)
     body += """<h2>组合覆盖与失败复测</h2>
-    <p>11 个模型的 245 个可行取值对均有样本覆盖。六因素筛选的三元覆盖为 110/160。选课规则的 5 条两两样本都通过，16 条全量复核却发现一次错误放行。对照 EN02 和 EN10 可直接检验不同入口处理同一冲突的差异。</p>"""
+    <p>11 个模型的 245 个可行取值对均有样本覆盖。六因素筛选的初始三元覆盖为 110/160，加测 4 条后为 150/160。选课规则的 5 条两两样本都通过，16 条全量复核却发现一次错误放行。对照 EN02 和 EN10 可直接检验不同入口处理同一冲突的差异。</p>"""
     body += bar(
         link(PAGE + "#cover", "覆盖分析"),
         link(PAGE + "#lab/EN02", "学生菜单"),

@@ -43,7 +43,7 @@ on("member-cases", (v) => scopeCases({ owner: v }));
 on("member-fails", (v) => scopeCases({ owner: v, status: "failed" }));
 function renderCases() {
   $("#cases").innerHTML = `
-    <div class="title-row"><div class="section-title"><h1>用例库</h1><span class="total-label">365 项 JUnit 测试</span></div>
+    <div class="title-row"><div class="section-title"><h1>用例库</h1><span class="total-label">课堂对照 ${all.length} 项</span>${act("study", "", "筛选拓展 " + additions.size + " 项" + icon("arrow", 16))}</div>
     <div class="utilities">${act("case-help", "", icon("help") + "统计口径", "tool")}${act("export-query", "", icon("download") + "导出筛选结果", "button primary", 'id="exportQuery"')}</div></div>
     <div class="filter-row">
       <label class="searchbox">${icon("search")}<input type="search" id="search" value="${esc(query.text)}" aria-label="搜索用例" placeholder="编号、课程、方法或返回值" autocomplete="off"></label>
@@ -76,6 +76,7 @@ function renderCases() {
       ${act("clear-cases", "", icon("reset", 16) + "重置", "text-button")}
     </div>
     <div class="part-title slim"><p id="resultCount" aria-live="polite"></p><div class="controls">${act("failed-only", "", "仅看 42 项失败", "text-button")}${query.subset ? act("clear-cases", "", "移除集合限制 " + icon("x", 15), "button") : ""}</div></div>
+    <div id="extraMatches" class="actions-row" hidden></div>
     <div class="case-results"><table class="table" id="results">
       <thead><tr>${[
         ["short", "编号"],
@@ -111,6 +112,10 @@ function matchesKind(r) {
 function applyQuery() {
   const words = query.text.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
   const subset = query.subset && new Set(query.subset);
+  const extra = words.length && !subset && (!query.owner || query.owner === "03") && !query.status &&
+    (!query.type || query.type === "table") ? matchingAdditions(words, query.mi) : [];
+  $("#extraMatches").hidden = extra.length === 0;
+  $("#extraMatches").innerHTML = extra.length ? "主分支新增用例　" + extra.map((r) => ref(r.id)).join(" ") : "";
   filtered = pool.filter((r) => {
     if (query.owner && r.module !== query.owner) return false;
     if (query.mi !== "" && r.model !== data.models[+query.mi].model) return false;
@@ -160,10 +165,10 @@ function applyQuery() {
   query.page = Math.max(1, Math.min(pages, query.page));
   const i = (query.page - 1) * pageSize;
   $("#resultCount").innerHTML =
-    `<b>${filtered.length}</b> 项匹配　原版失败 <b class="${filtered.some((r) => r.status === "失败") ? "fail" : ""}">${filtered.filter((r) => r.status === "失败").length}</b> 项${subset ? "　限所选组合" : ""}`;
+    `<b>${filtered.length}</b> 项课堂对照匹配　原版失败 <b class="${filtered.some((r) => r.status === "失败") ? "fail" : ""}">${filtered.filter((r) => r.status === "失败").length}</b> 项${subset ? "　限所选组合" : ""}`;
   $("#exportQuery").disabled = !filtered.length;
   $("#results").hidden = !filtered.length;
-  $("#emptyResults").hidden = !!filtered.length;
+  $("#emptyResults").hidden = !!(filtered.length || extra.length);
   $("#results tbody").innerHTML = filtered
     .slice(i, i + pageSize)
     .map((r) => {
@@ -221,8 +226,9 @@ on("clear-cases", () => scopeCases());
 on("failed-only", () => scopeCases({ status: "failed" }));
 on("case-help", () =>
   showDetail(
-    "365 项是怎样统计的",
+    "主分支回归与课堂对照",
     `
+    <h3>主分支 385 项全部通过</h3><p>保留课堂对照的 365 项，另加 6 条高阶用例和 14 条边界用例。原有 FL01–FL04 已计入课堂对照。${act("study", "", "查看筛选拓展")}</p>
     <h3>250 条表驱动记录</h3><p>11 个模型共 198 条有效输入。三因素 P01–P04 和六因素 Q01–Q06 分别重跑了 4 条、6 条样本，另有 42 条补充场景。每次执行有独立编号。</p>
     <h3>115 项其他 JUnit 测试</h3><p>包括原仓库的 16 项 MainTest、本地已有的 63 项认证测试以及新增的 36 项直接断言。没有业务编号的测试用 UT 编号定位，详情和导出保留测试类与方法名。</p>
     <h3>失败、问题与覆盖</h3><p>表驱动 35 项、已有认证 7 项失败，共 42 项。按原因归为 24 组，其中 5 组采用建模约定。两两样本数 61 已包含在执行记录内，不能再次累加。</p>`,
@@ -296,6 +302,7 @@ function compareResult(r) {
     </div>`;
 }
 function openRecord(id) {
+  if (additions.has(id)) return openStudyRecord(id);
   const r = lookup[id] || indexOfId[id];
   if (!r) return toast("当前版本未收录这条记录");
   const key = r.short;
@@ -309,7 +316,7 @@ function openRecord(id) {
        ${facts.length ? `<div class="facts">${facts.map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join("")}</div>` : ""}
        ${compareResult(r)}
        <div class="case-actions">
-         ${live ? act("run", key, icon("play") + "现场重跑两版", "button primary", 'id="runButton"') : act("info", "", icon("archive") + "离线记录 · 怎样重跑", "button")}
+         ${runControl(key)}
          ${r.vector?.length ? act("experiment", r.id, "带入实验 " + icon("arrow", 16), "button") : ""}
          ${act("single-download", key, icon("download", 16) + "导出")}
        </div>
@@ -322,24 +329,29 @@ function openRecord(id) {
   syncRunState();
 }
 on("case", openRecord);
+function runControl(key) {
+  return live
+    ? act("run", key, icon("play") + (additions.has(key) ? "重跑主分支" : "现场重跑两版"), "button primary", 'id="runButton"')
+    : act("info", "", icon("archive") + "离线记录 · 怎样重跑", "button");
+}
 on("single-download", (id) => downloadCases([lookup[id]], "测试记录_" + id));
 function syncRunState() {
   const box = $("#runOutput");
   if (!box) return;
   const v = runner.get(box.dataset.key),
-    r = lookup[box.dataset.key];
+    r = lookup[box.dataset.key] || additions.get(box.dataset.key);
   if ($("#runButton")) $("#runButton").disabled = !!v?.pending;
   box.hidden = !v;
   if (!v) return;
   if (v.pending) {
-    box.innerHTML = `<p class="busy"><span></span>正在隔离目录中分别运行两个版本，请稍候…</p>`;
+    box.innerHTML = `<p class="busy"><span></span>正在隔离目录中运行${additions.has(r.id) ? "主分支" : "两个版本"}，请稍候…</p>`;
     return;
   }
   if (v.error) {
     box.innerHTML = `<p class="fail">${esc(v.error)}</p><p class="desc">上方保留原始快照。请检查启动窗口后重试。</p>`;
     return;
   }
-  const lines = [
+  const lines = v.main ? [["主分支", v.main, r.status, r.actual]] : [
     ["原版", v.baseline, r.status, r.actual],
     ["修复版", v.fixed, r.retest, r.fixed],
   ];
@@ -352,9 +364,9 @@ function syncRunState() {
       <b class="${same ? "pass" : "fail"}">${same ? "本次结果与存档一致" : "结果与存档不同，请复查环境和测试输入"}</b>`;
 }
 async function runRecord(id) {
-  const r = lookup[id] || indexOfId[id];
+  const r = lookup[id] || indexOfId[id] || additions.get(id);
   if (!live || !r) return;
-  const key = r.short;
+  const key = r.short || r.id;
   if (runner.get(key)?.pending) return;
   runner.set(key, { pending: true });
   syncRunState();
@@ -368,7 +380,7 @@ async function runRecord(id) {
       signal: abort.signal,
     });
     const result = await resp.json();
-    if (!resp.ok || result.id !== r.id || !result.baseline || !result.fixed)
+    if (!resp.ok || result.id !== r.id || (additions.has(id) ? !result.main : !result.baseline || !result.fixed))
       throw new Error(result.error || "没有收到对应的执行结果");
     result.when = new Date().toLocaleTimeString("zh-CN", { hour12: false });
     runner.set(key, result);

@@ -7,10 +7,14 @@ from argparse import ArgumentParser
 import csv
 from pathlib import Path
 import os
-from shutil import copy2, copytree
+from shutil import copy2, copytree, ignore_patterns
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
-from build_runtime import compile_runtime, index_public, require, HERE
+from build_runtime import compile_runtime, fingerprints, index_public, require, HERE
+from verify_evidence import MAIN, STUDY
 from build_site import render
 from materials import build_materials
 
@@ -63,7 +67,53 @@ def evidence(base, fixed, out):
     (pub / "截图").mkdir(exist_ok=True)
 
 
-def assemble(base, fixed, out):
+def publish_regression(fixed, full, out):
+    """Keep the default 385-test report separate from the matched classroom reports."""
+    if full is None:
+        # Ant/Maven clean the target folder. Never erase either 365-test run.
+        with TemporaryDirectory(prefix="seminar-main-") as work:
+            root = Path(work)
+            for name in ("src", "combinatorial-testing"):
+                copytree(fixed / name, root / name, ignore=ignore_patterns("*.pyc", "__pycache__"))
+            for name in ("build.xml", "pom.xml"):
+                copy2(fixed / name, root / name)
+            subprocess.run([sys.executable, "combinatorial-testing/scripts/run.py", "main"],
+                           cwd=root, check=True)
+            publish_regression(fixed, root, out)
+        return
+    for name, pattern in (("src", "*.java"), ("combinatorial-testing/cases", "*.csv")):
+        require(fingerprints(fixed / name, pattern) == fingerprints(full / name, pattern),
+                "Full run must use the same fixed source and cases")
+    pub = out / "07_执行证据"
+    reports = full / "target/ant-reports"
+    check_xml(reports / "public-xml")
+    for name in ("junit-html", "jacoco-html", "public-xml"):
+        copytree(reports / name, pub / MAIN / name)
+    copytree(full / "target/evidence/main", pub / MAIN / "csv")
+    study = pub / STUDY
+    study.mkdir()
+    source = fixed / "combinatorial-testing"
+    for path in (source / "cases/extended/filter-supplement.csv",
+                 source / "analysis/extended/course-filter-pair-witnesses.csv",
+                 *(source / "results").glob("course-filter-*")):
+        copy2(path, study / path.name)
+    groups = full / "target/course-filter-runs"
+    if groups.is_dir():
+        destination = study / "分组覆盖"
+        destination.mkdir()
+        for label in ("full3", "pair3", "full6", "pair6", "supplement", "all"):
+            report = ET.parse(groups / label / "jacoco.xml")
+            for session in report.findall("sessioninfo"):
+                session.set("id", label)
+            report.write(destination / (label + ".xml"), encoding="utf-8", xml_declaration=True)
+            junit = ET.parse(groups / label / "junit/TEST-junit-jupiter.xml")
+            junit.getroot().attrib.pop("hostname", None)
+            for properties in junit.findall("properties"):
+                junit.getroot().remove(properties)
+            junit.write(destination / (label + "-junit.xml"), encoding="utf-8", xml_declaration=True)
+
+
+def assemble(base, fixed, out, full=None):
     for p in (base, fixed):
         require(
             p != out and p not in out.parents and out not in p.parents,
@@ -75,6 +125,7 @@ def assemble(base, fixed, out):
     out.mkdir(parents=True, exist_ok=True)
     os.environ.update(SEMINAR_BASE=str(base), SEMINAR_FIX=str(fixed), SEMINAR_OUT=str(out))
     evidence(base, fixed, out)
+    publish_regression(fixed, full, out)
     from data_model import load
 
     snapshot = load()
@@ -95,5 +146,6 @@ if __name__ == "__main__":
     ap.add_argument("--base", type=Path, default=HERE.parent)
     ap.add_argument("--fixed", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--full", type=Path, help="Separate main source tree built with run.py main")
     args = ap.parse_args()
-    assemble(args.base.resolve(), args.fixed.resolve(), args.out.resolve())
+    assemble(args.base.resolve(), args.fixed.resolve(), args.out.resolve(), args.full.resolve() if args.full else None)

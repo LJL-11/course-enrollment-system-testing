@@ -344,6 +344,45 @@ try {
   await click('[data-action="to-cover"]');
   assert.equal(await page.locator("#coverageModel").inputValue(), "4");
   await page.locator("#coverageModel").selectOption("1");
+  const coverCounts = () => page.evaluate(() => [coverage.used.size, coverage.full2.size, coverage.full3.size]);
+  assert.deepEqual(await coverCounts(), [6, 60, 110]);
+  await click('#cover [data-action="apply-study"]');
+  assert.deepEqual(await coverCounts(), [10, 60, 150]);
+  assert.deepEqual(await page.evaluate(() => [...coverage.used].slice(-4)), ["F04", "F30", "F51", "F61"]);
+  await click('#cover [data-action="missing"]');
+  assert.equal(await page.locator(".miss-list>div").count(), 10);
+  await page.keyboard.press("Escape");
+  await click('#cover [data-action="study"]');
+  assert.match(await page.locator("#cases").innerText(), /385\/385/);
+  assert.equal(await page.locator("#studyResults tbody tr").count(), 24);
+  assert.deepEqual(await page.locator(".study-summary .counter span.numeric").allTextContents(),
+    ["68.75%", "93.75%", "82.14%", "100%"]);
+  await click('[data-action="group-results"]');
+  assert.equal(await page.locator("#detailBody tbody tr").count(), 6);
+  assert.match(await page.locator("#detailBody").innerText(), /28\/28/);
+  await page.keyboard.press("Escape");
+  const extDownload = page.waitForEvent("download");
+  await click('#cases [data-action="export-study"]');
+  const extCsv = await fs.readFile(await (await extDownload).path(), "utf8");
+  assert.equal(extCsv.trim().split(/\r?\n/).length, 21);
+  assert.ok(extCsv.includes("SH601") && extCsv.includes("SB14") && !extCsv.includes("FL01"));
+  for (const id of await page.evaluate(() => [...additions.keys()])) {
+    await click('#studyResults [data-value="' + id + '"]');
+    assert.ok(await page.evaluate((key) => {
+      const r = additions.get(key);
+      const text = $("#detailBody").innerText;
+      return text.includes(r.actual) && text.includes(r.method) && !$("#runButton");
+    }, id), id);
+    await page.keyboard.press("Escape");
+  }
+  await click('[data-action="demo-study"]');
+  assert.deepEqual(await coverCounts(), [10, 60, 150]);
+  await click('#cover [data-action="restore-set"]');
+  assert.deepEqual(await coverCounts(), [6, 60, 110]);
+  await page.locator("#coverageModel").selectOption("0");
+  await click('#cover [data-action="apply-study"]');
+  assert.deepEqual(await coverCounts(), [6, 12, 6]);
+  await page.locator("#coverageModel").selectOption("1");
   await click("#plus");
   assert.equal(await page.evaluate(() => coverage.full3.size), 122);
   await click('[data-action="missing"]');
@@ -353,6 +392,10 @@ try {
   assert.equal(await page.locator("#results tbody tr").count(), 7);
   await click('[data-action="clear-cases"]');
   assert.equal(await page.evaluate(() => filtered.length), 365);
+  await page.locator("#search").fill("SB11");
+  await click('#extraMatches [data-value="SB11"]');
+  assert.match(await page.locator("#detailBody").innerText(), /软件测试、数论基础/);
+  await page.keyboard.press("Escape");
   await page.locator("#search").fill("EN02");
   assert.equal(await page.locator("#results tbody tr").count(), 1);
   await click("#results .record-link");
@@ -394,8 +437,11 @@ try {
   await reviewPage.waitForLoadState("domcontentloaded");
   assert.match(await reviewPage.title(), /分工与项目要求核验/);
   assert.equal(await reviewPage.locator("table").first().locator("tbody tr").count(), 10);
-  const total = reviewPage.locator("table").last().locator("tbody tr").last();
+  const total = reviewPage.locator("table tbody tr").filter({ hasText: "表驱动总计" });
   assert.deepEqual(await total.locator("td").allTextContents(), ["表驱动总计", "—", "—", "—", "250", "250", "250"]);
+  const finalStep = reviewPage.locator("table tbody tr").filter({ hasText: "SH604" });
+  assert.deepEqual(await finalStep.locator("td").allTextContents(), ["SH604", "F61", "7", "150/160", "93.75%"]);
+  assert.deepEqual(await page.locator("#team .report-line .pass").allTextContents(), ["323", "365", "385"]);
   await reviewPage.getByRole("link", { name: "测试计划", exact: true }).first().click();
   assert.match(await reviewPage.title(), /在线选课系统组合测试计划/);
   await reviewPage.close();
@@ -472,6 +518,17 @@ try {
   await page.locator("#runOutput b.pass").waitFor({ timeout: 30000 });
   console.log("Live 02-C01", await page.locator("#runOutput").innerText());
   await page.keyboard.press("Escape");
+  for (const key of ["SH601", "SB09", "SB11", "SB14", "FL01"]) {
+    await open(live.url + "#cases/" + key);
+    await page.locator("#runButton").waitFor();
+    assert.equal((await page.locator("#runButton").innerText()).trim(),
+      key === "FL01" ? "现场重跑两版" : "重跑主分支");
+    await click("#runButton");
+    await page.locator("#runOutput b.pass").waitFor({ timeout: 30000 });
+    assert.equal(await page.locator("#runOutput .status").count(), key === "FL01" ? 2 : 1);
+    console.log("Live", key, await page.locator("#runOutput").innerText());
+    await page.keyboard.press("Escape");
+  }
   await open(hub + "?project=1&theme=ink#cases/EN02");
   assert.equal(await page.locator("html").getAttribute("data-theme"), "ink");
   assert.ok(await page.locator("#runButton").isHidden());

@@ -18,7 +18,7 @@ FAVICON = (
     "%3C/svg%3E"
 )
 CSS = ("palette", "styles", "board", "records", "responsive", "projection")
-JS = ("base", "space", "lab", "coverage", "records", "evidence", "app")
+JS = ("base", "space", "lab", "coverage", "records", "study", "evidence", "app")
 
 
 def text(path):
@@ -58,7 +58,7 @@ def render(data, out):
         .replace("/*DATA*/", payload)
     )
     (out / PAGE).write_bytes(result.encode("utf-8"))
-    print(f"Offline classroom page: {len(data['tests'])} JUnit records, {len(data['models'])} models.")
+    print(f"Offline page: {data['study']['tests']} main tests, {len(data['tests'])} comparisons, {len(data['models'])} models.")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,13 @@
+module,suite,tests,passed,failed,errors,skipped
+01,MainTest,16,16,0,0,0
+01,MainWorkflowTest,40,40,0,0,0
+02,AuthenticationServiceTest,63,63,0,0,0
+02,IdentityWorkflowTest,9,9,0,0,0
+03,CourseManagementServiceTest,115,115,0,0,0
+04,EnrollmentServiceTest,24,24,0,0,0
+05,StudentPortalServiceTest,32,32,0,0,0
+06,StudentTest,20,20,0,0,0
+07,ReportServiceTest,17,17,0,0,0
+08,DataPersistenceServiceTest,14,14,0,0,0
+09,CourseTest,10,10,0,0,0
+10,StudyScheduleTest,25,25,0,0,0

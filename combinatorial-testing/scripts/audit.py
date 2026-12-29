@@ -121,12 +121,16 @@ def audit(base=ROOT):
 
 def reproducible(base=ROOT):
     from generate import generate
+    from course_filter_study import generate_extensions
     with TemporaryDirectory() as temp:
         test = Path(temp)
         generate(test)
+        extended = base == ROOT or any((base/d/"extended").exists() for d in ("cases", "analysis"))
+        if extended:
+            generate_extensions(test)
         for folder in ("cases", "analysis"):
-            a = {p.name: p.read_text(encoding="utf-8-sig") for p in (base/folder).glob("*.csv")}
-            b = {p.name: p.read_text(encoding="utf-8-sig") for p in (test/folder).glob("*.csv")}
+            a = {p.relative_to(base): p.read_text(encoding="utf-8-sig") for p in (base/folder).rglob("*.csv")}
+            b = {p.relative_to(test): p.read_text(encoding="utf-8-sig") for p in (test/folder).rglob("*.csv")}
             require(a == b, f"{folder} exports do not match the generator")
     print("Fresh CSV exports match all tracked input and analysis files")
 

@@ -25,6 +25,7 @@ mvn clean test
 | --- | --- | --- |
 | 完整回归 | `mvn clean test` 或 `ant` | 385 项，包含新增的 6 条高阶用例和 14 条边界用例 |
 | 独立核对课程管理 | `mvn clean test -Dtest=CourseManagementServiceTest` | 115 项，含 106 条筛选输入和 9 项其他断言 |
+| 核对完整结果 | `python combinatorial-testing/scripts/run.py main` | 385 项全部通过，逐条对照[主分支执行明细](combinatorial-testing/results/main/junit.csv) |
 | 复现课堂对照 | `python combinatorial-testing/scripts/run.py fixed` | 与原版相同的 365 项，另做 9 轮连续重启检查 |
 | 验算课堂组合设计 | `python combinatorial-testing/scripts/audit.py` | 11 个模型，61 条样本，245 个可行取值对 |
 
@@ -32,7 +33,7 @@ Maven 报告在 `target/surefire-reports/` 和 `target/site/jacoco/index.html`�
 
 ## 课程筛选主案例（隋咏轩、周涛）
 
-六因素筛选有 64 种有效输入，6 条两两样本覆盖全部 60 个可行取值对。另加 4 条定向样本后，三元覆盖从 110/160 提升至 150/160。独立运行 24 条补充测试时，筛选谓词的 28 个分支全部命中。见[完整设计与分组复现](combinatorial-testing/results/README.md)和[逐条实测](combinatorial-testing/results/course-filter-execution.csv)。
+六因素筛选有 64 种有效输入，6 条两两样本覆盖全部 60 个可行取值对。加入 F04、F30、F51、F61 对应的 4 条高阶用例后，三元覆盖从 110/160（68.75%）提升至 150/160（93.75%），提高 25 个百分点。六因素两两样本和全组合各命中 23/28 个高级筛选分支，含 14 条边界用例的补充组 24 项全部通过，命中 28/28 个分支。见[完整设计与分组复现](combinatorial-testing/results/README.md)和[逐条实测](combinatorial-testing/results/course-filter-execution.csv)。
 
 ## 课堂原版与修复版对照
 

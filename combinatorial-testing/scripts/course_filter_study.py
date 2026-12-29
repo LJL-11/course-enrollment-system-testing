@@ -1,4 +1,5 @@
 """Rebuild the course-filter study, verify pair coverage and design targeted extensions."""
+import argparse
 import csv
 import itertools
 from pathlib import Path
@@ -8,8 +9,6 @@ from design import covered, interactions
 from generate import Book
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = ROOT / 'cases'
-RESULTS = ROOT / 'analysis'
 LABELS = ['专业','学分','只看有位','限定一级','教师含王','关键词基础']
 
 def read(path):
@@ -25,7 +24,8 @@ def write(path, rows):
 def bits(row):
     return tuple(map(int, row['bits']))
 
-def main():
+def generate_extensions(root):
+    cases, analysis = root / 'cases', root / 'analysis'
     # Rebuild just this module without changing other members' data.
     with TemporaryDirectory() as tmp:
         book = Book(Path(tmp))
@@ -33,13 +33,13 @@ def main():
         for n in (3, 6):
             name = f'filter{n}.csv'
             regenerated = read(Path(tmp) / 'cases' / name)
-            original = read(CASES / name)
+            original = read(cases / name)
             if regenerated != original:
                 raise ValueError(f'{name} differs from the agreed case book')
     witnesses = []
     supplemental = []
     for n in (3, 6):
-        rows = read(CASES / f'filter{n}.csv')
+        rows = read(cases / f'filter{n}.csv')
         full = [r for r in rows if r['group'] == '全量复核']
         pair = [r for r in rows if r['group'] == '两两抽样']
         assert len(full) == 2**n and len({bits(r) for r in full}) == len(full)
@@ -88,11 +88,13 @@ def main():
         row[key]=value
         supplemental.append(row)
     # Keep the 20 additional study rows outside the frozen classroom case book.
-    for directory in (CASES, RESULTS):
-        (directory / 'extended').mkdir(exist_ok=True)
-    write(CASES/'extended/filter-supplement.csv', supplemental)
-    write(RESULTS/'extended/course-filter-pair-witnesses.csv', witnesses)
+    for directory in (cases, analysis):
+        (directory / 'extended').mkdir(parents=True, exist_ok=True)
+    write(cases/'extended/filter-supplement.csv', supplemental)
+    write(analysis/'extended/course-filter-pair-witnesses.csv', witnesses)
     print(f'{len(witnesses)} pair interactions verified; {len(supplemental)} extension cases generated')
 
 if __name__=='__main__':
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--root', type=Path, default=ROOT, help='Generated cases/ and analysis/ directory')
+    generate_extensions(parser.parse_args().root.resolve())

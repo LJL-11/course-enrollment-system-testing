@@ -36,6 +36,11 @@ def setup():
 
 def verify_snapshot(edition, output):
     published = ROOT/"results"/edition
+    if edition == "main":
+        for file in ("junit.csv", "suites.csv"):
+            require(read(published/file) == read(output/file), file+" differs from main inventory")
+        print("All 385 JUnit IDs, observations and suite totals match main.")
+        return
     if not (published/"observations.csv").is_file():
         return
     for file, columns in (
@@ -51,15 +56,14 @@ def verify_snapshot(edition, output):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("edition", choices=["baseline","fixed"], help="Expected assertion outcomes")
+    parser.add_argument("edition", choices=["baseline","fixed","main"], help="Expected assertion outcomes")
     parser.add_argument("--maven", action="store_true", help="Use Maven without Ant HTML conversion")
     parser.add_argument("--benchmark", action="store_true", help="Also run the separate timing experiment")
     args = parser.parse_args()
     reproducible()
     env, mvn, ant = setup()
-    # Match the registered 365-ID classroom comparison. Plain mvn test and
-    # ant also run the independent 20-row course-filter extension.
-    group = "-Dcourse.filter.group=classroom"
+    # Preserve the invocation indices of the two historical runs.
+    group = "-Dcourse.filter.group=" + ("all" if args.edition == "main" else "classroom")
     if not args.maven and ant:
         cmd = [ant, group, "evidence"]
     else:

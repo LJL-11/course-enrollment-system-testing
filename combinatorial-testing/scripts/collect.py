@@ -27,7 +27,7 @@ def write(dest, name, rows):
     save(dest / (name + ".csv"), list(rows[0]), rows)
 
 
-def grab_xml():
+def grab_xml(expected=365):
     records, suites, seen = [], [], set()
     for file in sorted((TARGET / "surefire-reports").glob("TEST-*.xml")):
         suite = ET.parse(file)
@@ -58,7 +58,7 @@ def grab_xml():
                                 status="失败" if failure else "通过", observation=trace))
     require(seen == set(TESTS), "Run all test classes. Missing " + str(set(TESTS)-seen))
     require(len(records) == len({t["id"] for t in records}), "Repeated JUnit ID")
-    require(len(records) == 365, f"Versioned suite expects 365 invocations, got {len(records)}")
+    require(len(records) == expected, f"Expected {expected} invocations, got {len(records)}")
     return sorted(records, key=lambda r: r["id"]), sorted(suites, key=lambda r: (r["module"], r["suite"]))
 
 
@@ -101,8 +101,23 @@ def trace_issues():
 
 def collect(edition, out):
     items = audit()
-    records, suites = grab_xml()
+    if edition == "main":
+        extensions = read(ROOT/"cases/extended/filter-supplement.csv")
+        require(len(extensions) == 20, "Expected 20 new course filter cases")
+        for row in extensions:
+            require(row["id"] not in items, "Duplicate filter ID " + row["id"])
+            items[row["id"]] = row
+    records, suites = grab_xml(385 if edition == "main" else 365)
     lookup = {t["id"]: t for t in records}
+    if edition == "main":
+        # FL01–FL04 move after the SH/SB rows in the unfiltered JUnit template.
+        # Compare business IDs, never the invocation number alone.
+        common = {r["id"]: r for r in read(ROOT/"results/fixed/junit.csv")}
+        require(len(common) == 365 and set(lookup) == set(common) | {r["id"] for r in extensions},
+                "Main inventory is not the 365 classroom tests plus the 20 filter cases")
+        for key, row in common.items():
+            require(all(lookup[key][k] == row[k] for k in ("suite", "module", "status", "observation")),
+                    "Full regression differs from classroom output for " + key)
     refs, ledger = trace_issues()
     actual_failures = {t["id"] for t in records if t["status"] == "失败"}
     required_failures = set(refs) if edition == "baseline" else set()
@@ -162,7 +177,7 @@ def collect(edition, out):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("edition", choices=["baseline", "fixed"])
+    parser.add_argument("edition", choices=["baseline", "fixed", "main"])
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     collect(args.edition, args.out or TARGET/"evidence"/args.edition)

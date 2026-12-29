@@ -73,6 +73,47 @@ const listen = async (out = O) => {
   }
   throw new Error("no URL");
 };
+async function checkPresentation() {
+  // Open the same two links as the classroom guide. Changing the view cannot reset a sample.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(hub + "?project=1&theme=paper#lab/Q01");
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "paper");
+  assert.equal(await page.locator("#lab .project-toggle").getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("#catalog .hit").count(), 2);
+  await click('[data-q="Q06"]');
+  const before = await page.locator("#cube").evaluate((c) => c.toDataURL());
+  await page.keyboard.press("t");
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "ink");
+  assert.ok(await page.locator("#cube").evaluate((c, old) => c.toDataURL() !== old, before));
+  assert.equal(await page.locator("#catalog .hit b").innerText(), "软件测试");
+  assert.match(await page.locator("#rowId").innerText(), /F28/);
+  await click(".course.hit");
+  assert.equal(await page.locator(".flag-table mark").innerText(), "基础");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("p");
+  assert.ok(await page.locator(".site-header").isVisible());
+  await click("#theme");
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "paper");
+  await nav("cases");
+  await page.locator("#search").focus();
+  await page.keyboard.type("pt");
+  assert.equal(await page.locator("#search").inputValue(), "pt");
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "paper");
+  for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1280, 720], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await open(hub + "?project=1&theme=ink#lab/Q06");
+    const layout = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      sampleBottom: document.getElementById("samples").getBoundingClientRect().bottom,
+      current: document.querySelector("#samples [aria-pressed=true]")?.dataset.q,
+    }));
+    assert.equal(layout.current, "Q06");
+    assert.ok(layout.overflow <= 1, "Overflow at " + width);
+    if (width >= 880) assert.ok(layout.sampleBottom <= height + 1, "Samples outside screen at " + width);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
 let server = null;
 try {
   await open();
@@ -394,6 +435,7 @@ try {
     await page.keyboard.press("ArrowRight");
   }
   assert.ok(await page.locator("#tourbar").isHidden());
+  await checkPresentation();
   const live = await listen();
   server = live.server;
   await open(live.url);
@@ -409,14 +451,23 @@ try {
   await click("#labRun");
   await page.locator("#runOutput b.pass").waitFor({ timeout: 30000 });
   console.log("Live EN02", await page.locator("#runOutput").innerText());
+  const observed = await page.locator("#runOutput").textContent();
+  await page.keyboard.press("p");
+  await page.keyboard.press("t");
+  const counts = await page.locator("#runOutput .count-change").allTextContents();
+  assert.deepEqual(counts, ["人数1→2，本人记录1条", "人数1→1，本人记录0条"]);
+  assert.equal(await page.locator("#runOutput").textContent(), observed);
+  await click("#detail .project-toggle");
+  assert.equal(await page.locator("#runOutput").textContent(), observed);
   await page.keyboard.press("Escape");
   await open(live.url + "#cases/02-C01");
   await click("#runButton");
   await page.locator("#runOutput b.pass").waitFor({ timeout: 30000 });
   console.log("Live 02-C01", await page.locator("#runOutput").innerText());
   await page.keyboard.press("Escape");
-  await open(hub + "#cases/EN02");
-  await settle();
+  await open(hub + "?project=1&theme=ink#cases/EN02");
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "ink");
+  assert.ok(await page.locator("#runButton").isHidden());
   assert.match(await page.locator("#caption").innerText(), /EN02/);
   console.log("Browser/UI checks complete");
 } finally {

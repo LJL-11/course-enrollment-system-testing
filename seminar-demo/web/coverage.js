@@ -100,8 +100,8 @@ function renderCover() {
       </div>
       <div class="cover-side">
         <div class="part-title"><h2>当前集合</h2><span>选中 <b class="numeric">${c.active.length}</b> / ${m.valid} 条</span></div>
-        ${bar("二元取值对", c.full2.size, c.total2.size, "teal")}
-        ${c.total3.size ? bar("三元取值组合", c.full3.size, c.total3.size, "gold") : "<p class='desc'>只有两个因素，无三元组合。</p>"}
+        ${bar("二元取值对", c.full2.size, c.total2.size, "sample")}
+        ${c.total3.size ? bar("三元取值组合", c.full3.size, c.total3.size, "accent") : "<p class='desc'>只有两个因素，无三元组合。</p>"}
         <div class="partial-summary">${c.active.length ? `比全量少跑 <b>${lose}</b> 条，缩减 <b>${pct(lose, +m.valid)}</b>。原版失败 <b class="${failed.length ? "fail" : ""}">${failed.length}</b> 项。` : "当前集合为空。请勾选样本或恢复初始样本。"}</div>
         <p class="desc">${snapshot}</p>
         <div class="add-block">

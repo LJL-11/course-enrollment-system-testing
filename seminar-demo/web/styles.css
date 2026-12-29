@@ -11,32 +11,13 @@
   font-display: swap;
 }
 :root {
-  color-scheme: dark;
-  --bg: #081412;
-  --shell: #0b1a17;
-  --panel: #10231f;
-  --mid: #142c26;
-  --raised: #1b3932;
-  --hover: #204138;
-  --line: #29443d;
-  --soft: #203931;
-  --focus: #ddfba7;
-  --ink: #f0f7f4;
-  --secondary: #b5c9c3;
-  --muted: #9ab5ab;
-  --teal: #58e5bb;
-  --cyan: #7fd4ed;
-  --lime: #cbf86b;
-  --lime-ink: #19290a;
-  --danger: #ff957e;
-  --gold: #ffce83;
-  --font: Geist, "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font: Geist, "Noto Sans SC", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   --mono: "Geist Mono", Consolas, monospace;
   --space: clamp(18px, 1.85vw, 32px);
   --gutter: clamp(22px, 4vw, 82px);
   --pane: clamp(412px, 51.8vh, 582px);
   --top: 72px;
-  --r: 15px;
+  --r: 12px;
   font: 15px/1.56 var(--font);
   font-weight: 430;
   color: var(--ink);
@@ -44,8 +25,8 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
-  caret-color: var(--lime);
-  scrollbar-color: #41685a var(--bg);
+  caret-color: var(--accent);
+  scrollbar-color: var(--rule) var(--bg);
   scrollbar-width: thin;
 }
 * {
@@ -68,6 +49,16 @@ figure {
 body {
   min-width: 300px;
   min-height: 100vh;
+  isolation: isolate;
+}
+/* Keep the deck's horizon in the bottom margin on both long tables and short slides. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--plate) center / 100% 100% no-repeat;
 }
 button,
 input,
@@ -97,7 +88,7 @@ button:disabled {
   cursor: not-allowed;
 }
 a {
-  color: var(--teal);
+  color: var(--accent);
   text-decoration: none;
   text-underline-offset: 4px;
 }
@@ -120,8 +111,8 @@ canvas:focus-visible {
   scroll-margin-top: 160px;
 }
 ::selection {
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 ::-webkit-scrollbar {
   height: 8px;
@@ -131,7 +122,7 @@ canvas:focus-visible {
   background: var(--shell);
 }
 ::-webkit-scrollbar-thumb {
-  background: #44695d;
+  background: var(--rule);
   border-radius: 8px;
 }
 ::-webkit-input-placeholder {
@@ -167,11 +158,12 @@ h4 {
 }
 h1 {
   font-size: clamp(28px, 2.35vw, 42px);
-  letter-spacing: -0.03em;
+  letter-spacing: 0.005em;
+  font-weight: 725;
 }
 h2 {
   font-size: clamp(18px, 1.3vw, 23px);
-  letter-spacing: -0.014em;
+  letter-spacing: 0;
 }
 h3 {
   font-size: 17px;
@@ -208,8 +200,8 @@ small {
   z-index: 100;
   top: -90px;
   left: 20px;
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   padding: 9px 16px;
 }
 .skip:focus {
@@ -220,7 +212,7 @@ small {
   margin: 0 auto;
 }
 .site-header {
-  background: var(--shell);
+  background: var(--masthead);
   border-bottom: 1px solid var(--line);
 }
 .topbar {
@@ -267,7 +259,7 @@ small {
 .brand-sep {
   font-family: Geist, sans-serif;
   font-weight: 300;
-  color: #66857a;
+  color: var(--rule);
   margin: 0 0.15em;
 }
 #nav {
@@ -289,7 +281,7 @@ small {
   color: var(--ink);
 }
 #nav [aria-current] {
-  color: var(--lime);
+  color: var(--accent);
 }
 #nav [aria-current]:after {
   content: "";
@@ -298,8 +290,8 @@ small {
   left: 5%;
   right: 5%;
   height: 3px;
-  background: var(--lime);
-  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+  border-radius: 1px;
 }
 .header-tools {
   gap: 5px;
@@ -309,7 +301,7 @@ button.square,
 .button,
 .model-button,
 .seg button {
-  border-radius: 9px;
+  border-radius: 7px;
 }
 .tool,
 .button,
@@ -349,7 +341,7 @@ button.square,
   padding-right: 19px;
 }
 .mode-button.connected {
-  color: var(--teal);
+  color: var(--accent);
 }
 .mode-button:after {
   content: "";
@@ -398,21 +390,21 @@ button.square,
 }
 .button:hover:not(:disabled) {
   background: var(--hover);
-  border-color: #64887b;
+  border-color: var(--ring);
 }
 .button.primary {
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 680;
   border-color: transparent;
 }
 .button.primary:hover:not(:disabled) {
-  background: #dcff94;
+  background: var(--accent-hover);
   border-color: transparent;
-  color: #0f1a03;
+  color: var(--accent-ink);
 }
 .button.primary:active:not(:disabled) {
-  background: #acdc4b;
+  background: var(--accent-pressed);
 }
 .primary .icon {
   stroke-width: 2;
@@ -424,7 +416,7 @@ button.square,
 .external,
 .next-link {
   font-size: 14px;
-  color: var(--teal);
+  color: var(--accent);
   line-height: 1.5;
   min-height: 29px;
 }
@@ -440,12 +432,12 @@ button.square,
 .external:hover,
 .next-link:hover,
 .key-link:hover {
-  color: var(--lime);
+  color: var(--accent);
   text-decoration: underline;
 }
 .key-link {
   display: inline-flex;
-  color: var(--teal);
+  color: var(--accent);
   font-size: 14px;
   font-family: var(--mono);
   font-weight: 635;
@@ -478,7 +470,7 @@ button.square,
   stroke-width: 2;
 }
 .pass {
-  color: var(--teal);
+  color: var(--pass);
 }
 .fail {
   color: var(--danger);
@@ -520,7 +512,7 @@ button.square,
 .model-button {
   height: 42px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 7px;
   background: var(--panel);
   color: var(--ink);
   font-size: 14px;
@@ -542,7 +534,7 @@ button.square,
 .select select:hover,
 .model-button:hover,
 .searchbox:hover {
-  border-color: #617f73;
+  border-color: var(--ring);
 }
 .select .icon {
   position: absolute;
@@ -565,13 +557,13 @@ button.square,
   color: var(--ink);
 }
 .searchbox:focus-within {
-  border-color: var(--teal);
+  border-color: var(--accent);
 }
 .searchbox input:focus {
   outline: none;
 }
 input[type="checkbox"] {
-  accent-color: var(--lime);
+  accent-color: var(--accent);
   width: 17px;
   height: 17px;
   vertical-align: middle;
@@ -619,8 +611,8 @@ input[type="checkbox"] {
   border-bottom: 1px solid var(--line);
 }
 .table th {
-  font-weight: 540;
-  color: var(--muted);
+  font-weight: 640;
+  color: var(--secondary);
   font-size: 13px;
   white-space: nowrap;
   background: var(--mid);
@@ -636,10 +628,10 @@ input[type="checkbox"] {
   padding-left: 16px;
 }
 .table .focusrow {
-  background: #183b30;
+  background: var(--tint);
 }
 .table .focusrow td:first-child button {
-  color: var(--lime);
+  color: var(--accent);
 }
 .models td,
 .covtable td {
@@ -653,10 +645,10 @@ input[type="checkbox"] {
   transform: translateX(-50%);
   padding: 13px 21px;
   max-width: 90vw;
-  background: #dceddf;
-  color: #15281e;
+  background: var(--chip);
+  color: var(--chip-ink);
   border-radius: 10px;
-  box-shadow: 0 14px 38px #02090764;
+  box-shadow: 0 14px 38px var(--shadow);
   font-weight: 580;
   text-align: center;
 }

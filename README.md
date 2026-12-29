@@ -38,6 +38,7 @@ Maven 报告在 `target/surefire-reports/` 和 `target/site/jacoco/index.html`�
 
 课堂报告固定使用同一批 365 项测试。原版通过 323 项、失败 42 项，修复版通过 365 项。新增的 20 项随默认回归执行，单独列在筛选专题中。原版业务基线见 [0e98747](https://github.com/LJL-11/course-enrollment-system-testing/tree/0e98747bf543965d30457f0d605f535f740e51a4)。当时的两份完整快照保留在 [test/seminar-integration](https://github.com/LJL-11/course-enrollment-system-testing/tree/test/seminar-integration) 和 [fix/seminar-regression](https://github.com/LJL-11/course-enrollment-system-testing/tree/fix/seminar-regression)。
 
+- [课堂投影操作](seminar-demo/README.md#课堂投影) · 在组合实验或记录详情按 `P` 放大，按 `T` 切换暖白与黑金。
 - [从 main 组装离线演示与现场重跑](seminar-demo/README.md) · [测试计划与复现](docs/研讨验收.md)
 - [需求与约束](docs/需求判定.md) · [分工与数据口径](docs/模块与数据口径.md) · [组合输入与覆盖见证](combinatorial-testing/README.md)
 

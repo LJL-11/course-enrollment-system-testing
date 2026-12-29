@@ -36,13 +36,29 @@ const scene = (() => {
     { pt: [1, 2, 6, 5], n: [1, 0, 0], shade: 2 },
     { pt: [3, 2, 6, 7], n: [0, 1, 0], shade: 0 },
   ];
-  const themes = {
-    plain: [["#467e79", "#28605d"], ["#123f40", "#0e292c"], ["#1c5753", "#123334"], "#7ecebe"],
-    dim: [["#377269", "#1a524d"], ["#0e3837", "#0d2828"], ["#15483f", "#102f2d"], "#4f887d"],
-    sample: [["#bcfff0", "#48f2d2"], ["#13a99d", "#0b6969"], ["#26dec3", "#0d8e84"], "#71ffdb"],
-    active: [["#f6ffcb", "#dcff6d"], ["#9bdf29", "#5d9015"], ["#ccfb4a", "#86c82a"], "#f1ffb1"],
-    hover: [["#f0feff", "#aae0f2"], ["#60b0d3", "#29566c"], ["#7ed4e8", "#247888"], "#c5faff"],
+  // Top, left face, right face, edge. The paper view uses dark metal for samples
+  // and the ink view uses silver, so the selected gold block is distinct in both.
+  const finishes = {
+    paper: {
+      plain: [["#ece9e0", "#dad8cf"], ["#c8c9c4", "#b5b9ba"], ["#e1e0d9", "#b9bcbc"], "#898d8c"],
+      dim: [["#fffefa", "#ebeae4"], ["#dcdddd", "#c4c7c6"], ["#efefec", "#dadbd6"], "#a2a6a3"],
+      sample: [["#d6dbdc", "#878f95"], ["#545e64", "#262d33"], ["#828f97", "#424c54"], "#313940"],
+      active: [["#fff2b9", "#eab657"], ["#be842e", "#86500d"], ["#f7c767", "#cd8b2c"], "#895408"],
+      hover: [["#f5ede0", "#d1ba9c"], ["#968165", "#67513a"], ["#ceba9c", "#9d8462"], "#7c6b58"],
+      floor: "#626561", foil: "#976522", spot: "#93601b", bloom: "#d3a459",
+      guide: "#875114", paper: "#fffefa", edge: "#aa773b", label: "#74430c", pin: "#354047",
+    },
+    ink: {
+      plain: [["#6d7478", "#444d53"], ["#33393e", "#1b1f25"], ["#464d53", "#272b30"], "#a7acae"],
+      dim: [["#51595e", "#333a3f"], ["#262b32", "#191c20"], ["#384046", "#22282d"], "#747c80"],
+      sample: [["#fffefa", "#dfe5e7"], ["#99a5ab", "#606a72"], ["#d4dadd", "#929da3"], "#ebeff1"],
+      active: [["#fff7d9", "#ffdc8d"], ["#dfa84d", "#a2691b"], ["#ffdb88", "#e4a34a"], "#ffe9ad"],
+      hover: [["#fffaef", "#ebd9bd"], ["#b59b78", "#745935"], ["#e5d3b5", "#9b8059"], "#fff0d7"],
+      floor: "#939a9f", foil: "#efc177", spot: "#e9d5ae", bloom: "#f6bf62",
+      guide: "#f6cf8e", paper: "#28231e", edge: "#c3a060", label: "#ffe0a8", pin: "#53606b",
+    },
   };
+  let themes = finishes[document.documentElement.dataset.theme];
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const path = (points) => {
     ctx.beginPath();
@@ -100,17 +116,33 @@ const scene = (() => {
     ctx.lineJoin = "round";
     const floor = -(n - 1) * 0.5 - 0.64;
     const shadow = ctx.createRadialGradient(cx, cy, 0, cx, cy, scale * n * 0.8);
-    shadow.addColorStop(0, "rgba(46,192,151,.16)");
-    shadow.addColorStop(1, "rgba(35,159,126,0)");
+    shadow.addColorStop(0, themes.spot + "22");
+    shadow.addColorStop(1, themes.spot + "00");
     ctx.fillStyle = shadow;
     ctx.fillRect(0, 0, width, height);
     for (let i = -n; i <= n; i++) {
       const t = i,
         n2 = n * 0.85;
-      const color = i === 0 ? "rgba(113,192,169,.19)" : "rgba(91,177,153,.10)";
+      const color = themes.floor + (i === 0 ? "37" : "1c");
       line(project(-n2, floor, t), project(n2, floor, t), color, 0.8);
       line(project(t, floor, -n2), project(t, floor, n2), color, 0.8);
     }
+    // A restrained pair of gold ripples ties the rotating space to the slide's water motif.
+    const surface = project(0, floor, 0);
+    ctx.save();
+    for (const r of [0.76, 0.85]) {
+      const radius = n * scale * (r + focus * 0.04);
+      const color = ctx.createLinearGradient(cx - radius, 0, cx + radius, 0);
+      color.addColorStop(0, themes.foil + "75");
+      color.addColorStop(0.45, themes.foil + "00");
+      color.addColorStop(1, themes.foil + "99");
+      ctx.strokeStyle = color;
+      ctx.lineWidth = r === 0.76 ? 1 : 0.55;
+      ctx.beginPath();
+      ctx.ellipse(cx, surface[1], radius, radius * sinE * 0.32, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
     const model = data.models[lab.mi],
       rows = rowsOf(model);
     const active = lab.row.factors["全量编号"] || lab.row.id;
@@ -139,8 +171,8 @@ const scene = (() => {
       if (lit) {
         const rad = scale * (selected ? 1.4 : 1.05);
         let bloom = ctx.createRadialGradient(x, y, scale * 0.09, x, y, rad);
-        bloom.addColorStop(0, selected ? "#cbff6f77" : "#36ffdf44");
-        bloom.addColorStop(1, selected ? "#cbff6f00" : "#36ffdf00");
+        bloom.addColorStop(0, selected ? themes.bloom + "91" : themes.spot + "24");
+        bloom.addColorStop(1, themes.bloom + "00");
         ctx.fillStyle = bloom;
         ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
       }
@@ -169,7 +201,7 @@ const scene = (() => {
             my = poly.reduce((s, p) => s + p[1], 0) / 4;
           path(poly.map((p) => [mx + (p[0] - mx) * 0.855, my + (p[1] - my) * 0.855]));
           ctx.globalAlpha = 0.4;
-          ctx.strokeStyle = "#efffff";
+          ctx.strokeStyle = "#fffdf8";
           ctx.lineWidth = 0.72;
           ctx.stroke();
         }
@@ -180,7 +212,7 @@ const scene = (() => {
         const top = project(c.pos[0], c.pos[1] + extent, c.pos[2]);
         ctx.beginPath();
         ctx.ellipse(top[0], top[1], scale * 0.1, Math.max(0.7, scale * 0.1 * sinE), 0, 0, Math.PI * 2);
-        ctx.fillStyle = selected ? "#58801a" : "#15937d";
+        ctx.fillStyle = selected ? "#86530f" : themes.pin;
         ctx.fill();
       }
       stamps.push({ id: c.i, r: c.r, polygons, center: c.center, sample: c.sample });
@@ -207,8 +239,8 @@ const scene = (() => {
         mid = end + (right ? -52 : 52);
       ctx.save();
       ctx.lineWidth = 1;
-      ctx.strokeStyle = "#d8ff8c";
-      ctx.fillStyle = "#ddff92";
+      ctx.strokeStyle = themes.guide;
+      ctx.fillStyle = themes.guide;
       ctx.beginPath();
       ctx.moveTo(x, y - scale * 0.12);
       ctx.lineTo(x + (right ? 1 : -1) * Math.min(scale * 0.5, Math.abs(x - mid) / 2), ty);
@@ -220,13 +252,13 @@ const scene = (() => {
       ctx.font = "650 13px 'Geist Mono', Consolas, monospace";
       ctx.textAlign = right ? "right" : "left";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "#102a23";
+      ctx.fillStyle = themes.paper;
       ctx.beginPath();
       ctx.roundRect(right ? end - 52 : end, ty - 12, 52, 24, 6);
       ctx.fill();
-      ctx.strokeStyle = "#799c58";
+      ctx.strokeStyle = themes.edge;
       ctx.stroke();
-      ctx.fillStyle = "#dbff85";
+      ctx.fillStyle = themes.label;
       ctx.fillText(chosen.r.id, right ? end - 12 : end + 12, ty + 0.2);
       ctx.restore();
     }
@@ -376,6 +408,10 @@ const scene = (() => {
   }).observe(canvas);
   return {
     available: !!ctx,
+    recolor(theme) {
+      themes = finishes[theme];
+      draw();
+    },
     update,
     reset() {
       az = 0.62;

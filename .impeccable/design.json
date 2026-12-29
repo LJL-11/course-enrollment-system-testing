@@ -1,314 +1,910 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-28T13:41:24.517Z",
-  "title": "在线选课系统组合测试",
+  "generatedAt": "2026-12-29T02:44:55.523Z",
+  "title": "在线选课系统组合测试界面设计",
   "extensions": {
     "colorMeta": {
-      "primary": {
+      "paper-accent": {
         "role": "primary",
-        "displayName": "当前选择",
+        "displayName": "暖白 · 古铜金",
         "tonalRamp": [
-          "oklch(15% 0.0486 134)",
-          "oklch(26% 0.0900 134)",
-          "oklch(38% 0.1350 134)",
-          "oklch(50% 0.1710 134)",
-          "oklch(62% 0.1800 134)",
-          "oklch(74% 0.1800 134)",
-          "oklch(86% 0.1368 134)",
-          "oklch(95% 0.0540 134)"
+          "oklch(15% 0.0242 64.5)",
+          "oklch(26% 0.0473 64.5)",
+          "oklch(38% 0.0745 64.5)",
+          "oklch(50% 0.0956 64.5)",
+          "oklch(62% 0.1007 64.5)",
+          "oklch(74% 0.0956 64.5)",
+          "oklch(86% 0.0685 64.5)",
+          "oklch(95% 0.0272 64.5)"
         ]
       },
-      "primary-text": {
+      "paper-accent-text": {
         "role": "neutral",
-        "displayName": "深绿字",
+        "displayName": "暖白 · 金底白字",
         "tonalRamp": [
-          "oklch(15% 0.0162 134)",
-          "oklch(26% 0.0300 134)",
-          "oklch(38% 0.0450 134)",
-          "oklch(50% 0.0570 134)",
-          "oklch(62% 0.0600 134)",
-          "oklch(74% 0.0600 134)",
-          "oklch(86% 0.0456 134)",
-          "oklch(95% 0.0180 134)"
+          "oklch(15% 0.0013 95.1)",
+          "oklch(26% 0.0025 95.1)",
+          "oklch(38% 0.0040 95.1)",
+          "oklch(50% 0.0051 95.1)",
+          "oklch(62% 0.0054 95.1)",
+          "oklch(74% 0.0051 95.1)",
+          "oklch(86% 0.0037 95.1)",
+          "oklch(95% 0.0015 95.1)"
         ]
       },
-      "success": {
+      "paper-accent-hover": {
+        "role": "primary",
+        "displayName": "暖白 · 主按钮悬停",
+        "tonalRamp": [
+          "oklch(15% 0.0216 62.5)",
+          "oklch(26% 0.0422 62.5)",
+          "oklch(38% 0.0665 62.5)",
+          "oklch(50% 0.0853 62.5)",
+          "oklch(62% 0.0898 62.5)",
+          "oklch(74% 0.0853 62.5)",
+          "oklch(86% 0.0611 62.5)",
+          "oklch(95% 0.0242 62.5)"
+        ]
+      },
+      "paper-accent-pressed": {
+        "role": "primary",
+        "displayName": "暖白 · 主按钮按下",
+        "tonalRamp": [
+          "oklch(15% 0.0174 71.1)",
+          "oklch(26% 0.0340 71.1)",
+          "oklch(38% 0.0536 71.1)",
+          "oklch(50% 0.0688 71.1)",
+          "oklch(62% 0.0724 71.1)",
+          "oklch(74% 0.0688 71.1)",
+          "oklch(86% 0.0493 71.1)",
+          "oklch(95% 0.0196 71.1)"
+        ]
+      },
+      "paper-focus": {
+        "role": "primary",
+        "displayName": "暖白 · 键盘焦点",
+        "tonalRamp": [
+          "oklch(15% 0.0229 59.7)",
+          "oklch(26% 0.0448 59.7)",
+          "oklch(38% 0.0706 59.7)",
+          "oklch(50% 0.0906 59.7)",
+          "oklch(62% 0.0954 59.7)",
+          "oklch(74% 0.0906 59.7)",
+          "oklch(86% 0.0649 59.7)",
+          "oklch(95% 0.0258 59.7)"
+        ]
+      },
+      "paper-tint": {
+        "role": "primary",
+        "displayName": "暖白 · 淡金底",
+        "tonalRamp": [
+          "oklch(15% 0.0066 83.5)",
+          "oklch(26% 0.0129 83.5)",
+          "oklch(38% 0.0203 83.5)",
+          "oklch(50% 0.0260 83.5)",
+          "oklch(62% 0.0274 83.5)",
+          "oklch(74% 0.0260 83.5)",
+          "oklch(86% 0.0186 83.5)",
+          "oklch(95% 0.0074 83.5)"
+        ]
+      },
+      "paper-tint-strong": {
+        "role": "primary",
+        "displayName": "暖白 · 选项底",
+        "tonalRamp": [
+          "oklch(15% 0.0119 82.1)",
+          "oklch(26% 0.0233 82.1)",
+          "oklch(38% 0.0367 82.1)",
+          "oklch(50% 0.0472 82.1)",
+          "oklch(62% 0.0497 82.1)",
+          "oklch(74% 0.0472 82.1)",
+          "oklch(86% 0.0338 82.1)",
+          "oklch(95% 0.0134 82.1)"
+        ]
+      },
+      "paper-tint-ink": {
+        "role": "primary",
+        "displayName": "暖白 · 选项字",
+        "tonalRamp": [
+          "oklch(15% 0.0192 63.7)",
+          "oklch(26% 0.0377 63.7)",
+          "oklch(38% 0.0593 63.7)",
+          "oklch(50% 0.0762 63.7)",
+          "oklch(62% 0.0802 63.7)",
+          "oklch(74% 0.0762 63.7)",
+          "oklch(86% 0.0545 63.7)",
+          "oklch(95% 0.0217 63.7)"
+        ]
+      },
+      "paper-sample": {
         "role": "secondary",
-        "displayName": "薄荷绿",
+        "displayName": "暖白 · 板岩灰",
         "tonalRamp": [
-          "oklch(15% 0.0405 168)",
-          "oklch(26% 0.0750 168)",
-          "oklch(38% 0.1125 168)",
-          "oklch(50% 0.1425 168)",
-          "oklch(62% 0.1500 168)",
-          "oklch(74% 0.1500 168)",
-          "oklch(86% 0.1140 168)",
-          "oklch(95% 0.0450 168)"
+          "oklch(15% 0.0043 238.5)",
+          "oklch(26% 0.0084 238.5)",
+          "oklch(38% 0.0132 238.5)",
+          "oklch(50% 0.0169 238.5)",
+          "oklch(62% 0.0178 238.5)",
+          "oklch(74% 0.0169 238.5)",
+          "oklch(86% 0.0121 238.5)",
+          "oklch(95% 0.0048 238.5)"
         ]
       },
-      "failure": {
+      "paper-sample-fill": {
+        "role": "secondary",
+        "displayName": "暖白 · 样本格",
+        "tonalRamp": [
+          "oklch(15% 0.0043 235.7)",
+          "oklch(26% 0.0084 235.7)",
+          "oklch(38% 0.0132 235.7)",
+          "oklch(50% 0.0169 235.7)",
+          "oklch(62% 0.0178 235.7)",
+          "oklch(74% 0.0169 235.7)",
+          "oklch(86% 0.0121 235.7)",
+          "oklch(95% 0.0048 235.7)"
+        ]
+      },
+      "paper-pass": {
+        "role": "secondary",
+        "displayName": "暖白 · 通过",
+        "tonalRamp": [
+          "oklch(15% 0.0212 68.4)",
+          "oklch(26% 0.0415 68.4)",
+          "oklch(38% 0.0653 68.4)",
+          "oklch(50% 0.0838 68.4)",
+          "oklch(62% 0.0882 68.4)",
+          "oklch(74% 0.0838 68.4)",
+          "oklch(86% 0.0600 68.4)",
+          "oklch(95% 0.0238 68.4)"
+        ]
+      },
+      "paper-danger": {
         "role": "tertiary",
-        "displayName": "珊瑚色",
+        "displayName": "暖白 · 砖红",
         "tonalRamp": [
-          "oklch(15% 0.0405 33)",
-          "oklch(26% 0.0750 33)",
-          "oklch(38% 0.1125 33)",
-          "oklch(50% 0.1425 33)",
-          "oklch(62% 0.1500 33)",
-          "oklch(74% 0.1500 33)",
-          "oklch(86% 0.1140 33)",
-          "oklch(95% 0.0450 33)"
+          "oklch(15% 0.0343 27.7)",
+          "oklch(26% 0.0672 27.7)",
+          "oklch(38% 0.1057 27.7)",
+          "oklch(50% 0.1357 27.7)",
+          "oklch(62% 0.1429 27.7)",
+          "oklch(74% 0.1357 27.7)",
+          "oklch(86% 0.0972 27.7)",
+          "oklch(95% 0.0386 27.7)"
         ]
       },
-      "partial": {
+      "paper-danger-fill": {
         "role": "tertiary",
-        "displayName": "浅琥珀",
+        "displayName": "暖白 · 失败底",
         "tonalRamp": [
-          "oklch(15% 0.0378 75)",
-          "oklch(26% 0.0700 75)",
-          "oklch(38% 0.1050 75)",
-          "oklch(50% 0.1330 75)",
-          "oklch(62% 0.1400 75)",
-          "oklch(74% 0.1400 75)",
-          "oklch(86% 0.1064 75)",
-          "oklch(95% 0.0420 75)"
+          "oklch(15% 0.0053 42.6)",
+          "oklch(26% 0.0103 42.6)",
+          "oklch(38% 0.0162 42.6)",
+          "oklch(50% 0.0208 42.6)",
+          "oklch(62% 0.0219 42.6)",
+          "oklch(74% 0.0208 42.6)",
+          "oklch(86% 0.0149 42.6)",
+          "oklch(95% 0.0059 42.6)"
         ]
       },
-      "ground": {
-        "role": "neutral",
-        "displayName": "近墨绿",
+      "paper-danger-dot": {
+        "role": "tertiary",
+        "displayName": "暖白 · 原版失败标记",
         "tonalRamp": [
-          "oklch(15% 0.0057 178)",
-          "oklch(26% 0.0105 178)",
-          "oklch(38% 0.0158 178)",
-          "oklch(50% 0.0199 178)",
-          "oklch(62% 0.0210 178)",
-          "oklch(74% 0.0210 178)",
-          "oklch(86% 0.0160 178)",
-          "oklch(95% 0.0063 178)"
+          "oklch(15% 0.0371 30.5)",
+          "oklch(26% 0.0726 30.5)",
+          "oklch(38% 0.1143 30.5)",
+          "oklch(50% 0.1467 30.5)",
+          "oklch(62% 0.1544 30.5)",
+          "oklch(74% 0.1467 30.5)",
+          "oklch(86% 0.1050 30.5)",
+          "oklch(95% 0.0417 30.5)"
         ]
       },
-      "panel": {
+      "paper-bg": {
         "role": "neutral",
-        "displayName": "面板绿",
+        "displayName": "暖白 · 暖白宣纸",
         "tonalRamp": [
-          "oklch(15% 0.0070 172)",
-          "oklch(26% 0.0130 172)",
-          "oklch(38% 0.0195 172)",
-          "oklch(50% 0.0247 172)",
-          "oklch(62% 0.0260 172)",
-          "oklch(74% 0.0260 172)",
-          "oklch(86% 0.0198 172)",
-          "oklch(95% 0.0078 172)"
+          "oklch(15% 0.0010 91.4)",
+          "oklch(26% 0.0019 91.4)",
+          "oklch(38% 0.0030 91.4)",
+          "oklch(50% 0.0039 91.4)",
+          "oklch(62% 0.0041 91.4)",
+          "oklch(74% 0.0039 91.4)",
+          "oklch(86% 0.0028 91.4)",
+          "oklch(95% 0.0011 91.4)"
         ]
       },
-      "raised": {
+      "paper-panel": {
         "role": "neutral",
-        "displayName": "操作区",
+        "displayName": "暖白 · 象牙白面板",
         "tonalRamp": [
-          "oklch(15% 0.0108 172)",
-          "oklch(26% 0.0200 172)",
-          "oklch(38% 0.0300 172)",
-          "oklch(50% 0.0380 172)",
-          "oklch(62% 0.0400 172)",
-          "oklch(74% 0.0400 172)",
-          "oklch(86% 0.0304 172)",
-          "oklch(95% 0.0120 172)"
+          "oklch(15% 0.0013 95.1)",
+          "oklch(26% 0.0025 95.1)",
+          "oklch(38% 0.0040 95.1)",
+          "oklch(50% 0.0051 95.1)",
+          "oklch(62% 0.0054 95.1)",
+          "oklch(74% 0.0051 95.1)",
+          "oklch(86% 0.0037 95.1)",
+          "oklch(95% 0.0015 95.1)"
         ]
       },
-      "line": {
+      "paper-stage": {
         "role": "neutral",
-        "displayName": "分隔线",
+        "displayName": "暖白 · 方阵底",
         "tonalRamp": [
-          "oklch(15% 0.0086 171)",
-          "oklch(26% 0.0160 171)",
-          "oklch(38% 0.0240 171)",
-          "oklch(50% 0.0304 171)",
-          "oklch(62% 0.0320 171)",
-          "oklch(74% 0.0320 171)",
-          "oklch(86% 0.0243 171)",
-          "oklch(95% 0.0096 171)"
+          "oklch(15% 0.0016 97.4)",
+          "oklch(26% 0.0032 97.4)",
+          "oklch(38% 0.0050 97.4)",
+          "oklch(50% 0.0064 97.4)",
+          "oklch(62% 0.0067 97.4)",
+          "oklch(74% 0.0064 97.4)",
+          "oklch(86% 0.0046 97.4)",
+          "oklch(95% 0.0018 97.4)"
         ]
       },
-      "ink": {
+      "paper-shell": {
         "role": "neutral",
-        "displayName": "冷白",
+        "displayName": "暖白 · 对照底",
         "tonalRamp": [
-          "oklch(15% 0.0032 158)",
-          "oklch(26% 0.0060 158)",
-          "oklch(38% 0.0090 158)",
-          "oklch(50% 0.0114 158)",
-          "oklch(62% 0.0120 158)",
-          "oklch(74% 0.0120 158)",
-          "oklch(86% 0.0091 158)",
-          "oklch(95% 0.0036 158)"
+          "oklch(15% 0.0016 97.4)",
+          "oklch(26% 0.0032 97.4)",
+          "oklch(38% 0.0050 97.4)",
+          "oklch(50% 0.0064 97.4)",
+          "oklch(62% 0.0067 97.4)",
+          "oklch(74% 0.0064 97.4)",
+          "oklch(86% 0.0046 97.4)",
+          "oklch(95% 0.0018 97.4)"
         ]
       },
-      "secondary": {
+      "paper-mid": {
         "role": "neutral",
-        "displayName": "灰绿",
+        "displayName": "暖白 · 表头底",
         "tonalRamp": [
-          "oklch(15% 0.0070 159)",
-          "oklch(26% 0.0130 159)",
-          "oklch(38% 0.0195 159)",
-          "oklch(50% 0.0247 159)",
-          "oklch(62% 0.0260 159)",
-          "oklch(74% 0.0260 159)",
-          "oklch(86% 0.0198 159)",
-          "oklch(95% 0.0078 159)"
+          "oklch(15% 0.0016 97.4)",
+          "oklch(26% 0.0032 97.4)",
+          "oklch(38% 0.0050 97.4)",
+          "oklch(50% 0.0064 97.4)",
+          "oklch(62% 0.0067 97.4)",
+          "oklch(74% 0.0064 97.4)",
+          "oklch(86% 0.0046 97.4)",
+          "oklch(95% 0.0018 97.4)"
         ]
       },
-      "muted": {
+      "paper-raised": {
         "role": "neutral",
-        "displayName": "辅助文字",
+        "displayName": "暖白 · 次按钮底",
         "tonalRamp": [
-          "oklch(15% 0.0092 162)",
-          "oklch(26% 0.0170 162)",
-          "oklch(38% 0.0255 162)",
-          "oklch(50% 0.0323 162)",
-          "oklch(62% 0.0340 162)",
-          "oklch(74% 0.0340 162)",
-          "oklch(86% 0.0258 162)",
-          "oklch(95% 0.0102 162)"
+          "oklch(15% 0.0019 98.9)",
+          "oklch(26% 0.0038 98.9)",
+          "oklch(38% 0.0060 98.9)",
+          "oklch(50% 0.0077 98.9)",
+          "oklch(62% 0.0081 98.9)",
+          "oklch(74% 0.0077 98.9)",
+          "oklch(86% 0.0055 98.9)",
+          "oklch(95% 0.0022 98.9)"
+        ]
+      },
+      "paper-line": {
+        "role": "neutral",
+        "displayName": "暖白 · 分隔线",
+        "tonalRamp": [
+          "oklch(15% 0.0029 101.5)",
+          "oklch(26% 0.0058 101.5)",
+          "oklch(38% 0.0091 101.5)",
+          "oklch(50% 0.0117 101.5)",
+          "oklch(62% 0.0123 101.5)",
+          "oklch(74% 0.0117 101.5)",
+          "oklch(86% 0.0083 101.5)",
+          "oklch(95% 0.0033 101.5)"
+        ]
+      },
+      "paper-text": {
+        "role": "neutral",
+        "displayName": "暖白 · 墨黑正文",
+        "tonalRamp": [
+          "oklch(15% 0.0028 254.1)",
+          "oklch(26% 0.0054 254.1)",
+          "oklch(38% 0.0085 254.1)",
+          "oklch(50% 0.0109 254.1)",
+          "oklch(62% 0.0115 254.1)",
+          "oklch(74% 0.0109 254.1)",
+          "oklch(86% 0.0078 254.1)",
+          "oklch(95% 0.0031 254.1)"
+        ]
+      },
+      "paper-secondary": {
+        "role": "neutral",
+        "displayName": "暖白 · 次要文字",
+        "tonalRamp": [
+          "oklch(15% 0.0030 229.2)",
+          "oklch(26% 0.0059 229.2)",
+          "oklch(38% 0.0093 229.2)",
+          "oklch(50% 0.0119 229.2)",
+          "oklch(62% 0.0125 229.2)",
+          "oklch(74% 0.0119 229.2)",
+          "oklch(86% 0.0085 229.2)",
+          "oklch(95% 0.0034 229.2)"
+        ]
+      },
+      "paper-muted": {
+        "role": "neutral",
+        "displayName": "暖白 · 说明文字",
+        "tonalRamp": [
+          "oklch(15% 0.0033 231.9)",
+          "oklch(26% 0.0065 231.9)",
+          "oklch(38% 0.0103 231.9)",
+          "oklch(50% 0.0132 231.9)",
+          "oklch(62% 0.0139 231.9)",
+          "oklch(74% 0.0132 231.9)",
+          "oklch(86% 0.0094 231.9)",
+          "oklch(95% 0.0037 231.9)"
+        ]
+      },
+      "ink-accent": {
+        "role": "primary",
+        "displayName": "黑金 · 香槟金",
+        "tonalRamp": [
+          "oklch(15% 0.0210 79.3)",
+          "oklch(26% 0.0411 79.3)",
+          "oklch(38% 0.0647 79.3)",
+          "oklch(50% 0.0830 79.3)",
+          "oklch(62% 0.0874 79.3)",
+          "oklch(74% 0.0830 79.3)",
+          "oklch(86% 0.0594 79.3)",
+          "oklch(95% 0.0236 79.3)"
+        ]
+      },
+      "ink-accent-text": {
+        "role": "neutral",
+        "displayName": "黑金 · 金底墨字",
+        "tonalRamp": [
+          "oklch(15% 0.0046 77.6)",
+          "oklch(26% 0.0089 77.6)",
+          "oklch(38% 0.0141 77.6)",
+          "oklch(50% 0.0180 77.6)",
+          "oklch(62% 0.0190 77.6)",
+          "oklch(74% 0.0180 77.6)",
+          "oklch(86% 0.0129 77.6)",
+          "oklch(95% 0.0051 77.6)"
+        ]
+      },
+      "ink-accent-hover": {
+        "role": "primary",
+        "displayName": "黑金 · 主按钮悬停",
+        "tonalRamp": [
+          "oklch(15% 0.0189 80.9)",
+          "oklch(26% 0.0370 80.9)",
+          "oklch(38% 0.0583 80.9)",
+          "oklch(50% 0.0748 80.9)",
+          "oklch(62% 0.0788 80.9)",
+          "oklch(74% 0.0748 80.9)",
+          "oklch(86% 0.0536 80.9)",
+          "oklch(95% 0.0213 80.9)"
+        ]
+      },
+      "ink-accent-pressed": {
+        "role": "primary",
+        "displayName": "黑金 · 主按钮按下",
+        "tonalRamp": [
+          "oklch(15% 0.0221 77.8)",
+          "oklch(26% 0.0432 77.8)",
+          "oklch(38% 0.0680 77.8)",
+          "oklch(50% 0.0873 77.8)",
+          "oklch(62% 0.0919 77.8)",
+          "oklch(74% 0.0873 77.8)",
+          "oklch(86% 0.0625 77.8)",
+          "oklch(95% 0.0248 77.8)"
+        ]
+      },
+      "ink-focus": {
+        "role": "primary",
+        "displayName": "黑金 · 键盘焦点",
+        "tonalRamp": [
+          "oklch(15% 0.0212 84.2)",
+          "oklch(26% 0.0415 84.2)",
+          "oklch(38% 0.0654 84.2)",
+          "oklch(50% 0.0839 84.2)",
+          "oklch(62% 0.0884 84.2)",
+          "oklch(74% 0.0839 84.2)",
+          "oklch(86% 0.0601 84.2)",
+          "oklch(95% 0.0239 84.2)"
+        ]
+      },
+      "ink-tint": {
+        "role": "primary",
+        "displayName": "黑金 · 深棕金底",
+        "tonalRamp": [
+          "oklch(15% 0.0053 75.6)",
+          "oklch(26% 0.0103 75.6)",
+          "oklch(38% 0.0162 75.6)",
+          "oklch(50% 0.0208 75.6)",
+          "oklch(62% 0.0219 75.6)",
+          "oklch(74% 0.0208 75.6)",
+          "oklch(86% 0.0149 75.6)",
+          "oklch(95% 0.0059 75.6)"
+        ]
+      },
+      "ink-tint-strong": {
+        "role": "primary",
+        "displayName": "黑金 · 选项底",
+        "tonalRamp": [
+          "oklch(15% 0.0102 74.4)",
+          "oklch(26% 0.0200 74.4)",
+          "oklch(38% 0.0316 74.4)",
+          "oklch(50% 0.0405 74.4)",
+          "oklch(62% 0.0426 74.4)",
+          "oklch(74% 0.0405 74.4)",
+          "oklch(86% 0.0290 74.4)",
+          "oklch(95% 0.0115 74.4)"
+        ]
+      },
+      "ink-tint-ink": {
+        "role": "primary",
+        "displayName": "黑金 · 选项字",
+        "tonalRamp": [
+          "oklch(15% 0.0157 80.4)",
+          "oklch(26% 0.0307 80.4)",
+          "oklch(38% 0.0484 80.4)",
+          "oklch(50% 0.0621 80.4)",
+          "oklch(62% 0.0653 80.4)",
+          "oklch(74% 0.0621 80.4)",
+          "oklch(86% 0.0444 80.4)",
+          "oklch(95% 0.0176 80.4)"
+        ]
+      },
+      "ink-sample": {
+        "role": "secondary",
+        "displayName": "黑金 · 银灰",
+        "tonalRamp": [
+          "oklch(15% 0.0011 214.3)",
+          "oklch(26% 0.0021 214.3)",
+          "oklch(38% 0.0034 214.3)",
+          "oklch(50% 0.0043 214.3)",
+          "oklch(62% 0.0045 214.3)",
+          "oklch(74% 0.0043 214.3)",
+          "oklch(86% 0.0031 214.3)",
+          "oklch(95% 0.0012 214.3)"
+        ]
+      },
+      "ink-sample-fill": {
+        "role": "secondary",
+        "displayName": "黑金 · 样本格",
+        "tonalRamp": [
+          "oklch(15% 0.0027 226.0)",
+          "oklch(26% 0.0053 226.0)",
+          "oklch(38% 0.0084 226.0)",
+          "oklch(50% 0.0108 226.0)",
+          "oklch(62% 0.0113 226.0)",
+          "oklch(74% 0.0108 226.0)",
+          "oklch(86% 0.0077 226.0)",
+          "oklch(95% 0.0031 226.0)"
+        ]
+      },
+      "ink-pass": {
+        "role": "secondary",
+        "displayName": "黑金 · 通过",
+        "tonalRamp": [
+          "oklch(15% 0.0157 81.2)",
+          "oklch(26% 0.0308 81.2)",
+          "oklch(38% 0.0485 81.2)",
+          "oklch(50% 0.0622 81.2)",
+          "oklch(62% 0.0655 81.2)",
+          "oklch(74% 0.0622 81.2)",
+          "oklch(86% 0.0445 81.2)",
+          "oklch(95% 0.0177 81.2)"
+        ]
+      },
+      "ink-danger": {
+        "role": "tertiary",
+        "displayName": "黑金 · 珊瑚红",
+        "tonalRamp": [
+          "oklch(15% 0.0262 28.8)",
+          "oklch(26% 0.0513 28.8)",
+          "oklch(38% 0.0808 28.8)",
+          "oklch(50% 0.1037 28.8)",
+          "oklch(62% 0.1092 28.8)",
+          "oklch(74% 0.1037 28.8)",
+          "oklch(86% 0.0742 28.8)",
+          "oklch(95% 0.0295 28.8)"
+        ]
+      },
+      "ink-danger-fill": {
+        "role": "tertiary",
+        "displayName": "黑金 · 失败底",
+        "tonalRamp": [
+          "oklch(15% 0.0075 22.0)",
+          "oklch(26% 0.0147 22.0)",
+          "oklch(38% 0.0232 22.0)",
+          "oklch(50% 0.0297 22.0)",
+          "oklch(62% 0.0313 22.0)",
+          "oklch(74% 0.0297 22.0)",
+          "oklch(86% 0.0213 22.0)",
+          "oklch(95% 0.0084 22.0)"
+        ]
+      },
+      "ink-danger-dot": {
+        "role": "tertiary",
+        "displayName": "黑金 · 原版失败标记",
+        "tonalRamp": [
+          "oklch(15% 0.0303 29.4)",
+          "oklch(26% 0.0593 29.4)",
+          "oklch(38% 0.0934 29.4)",
+          "oklch(50% 0.1198 29.4)",
+          "oklch(62% 0.1262 29.4)",
+          "oklch(74% 0.1198 29.4)",
+          "oklch(86% 0.0858 29.4)",
+          "oklch(95% 0.0341 29.4)"
+        ]
+      },
+      "ink-bg": {
+        "role": "neutral",
+        "displayName": "黑金 · 石墨黑",
+        "tonalRamp": [
+          "oklch(15% 0.0019 248.2)",
+          "oklch(26% 0.0037 248.2)",
+          "oklch(38% 0.0057 248.2)",
+          "oklch(50% 0.0074 248.2)",
+          "oklch(62% 0.0078 248.2)",
+          "oklch(74% 0.0074 248.2)",
+          "oklch(86% 0.0053 248.2)",
+          "oklch(95% 0.0021 248.2)"
+        ]
+      },
+      "ink-panel": {
+        "role": "neutral",
+        "displayName": "黑金 · 石墨面板",
+        "tonalRamp": [
+          "oklch(15% 0.0023 248.2)",
+          "oklch(26% 0.0046 248.2)",
+          "oklch(38% 0.0072 248.2)",
+          "oklch(50% 0.0092 248.2)",
+          "oklch(62% 0.0097 248.2)",
+          "oklch(74% 0.0092 248.2)",
+          "oklch(86% 0.0066 248.2)",
+          "oklch(95% 0.0026 248.2)"
+        ]
+      },
+      "ink-stage": {
+        "role": "neutral",
+        "displayName": "黑金 · 方阵底",
+        "tonalRamp": [
+          "oklch(15% 0.0024 248.3)",
+          "oklch(26% 0.0047 248.3)",
+          "oklch(38% 0.0074 248.3)",
+          "oklch(50% 0.0096 248.3)",
+          "oklch(62% 0.0101 248.3)",
+          "oklch(74% 0.0096 248.3)",
+          "oklch(86% 0.0068 248.3)",
+          "oklch(95% 0.0027 248.3)"
+        ]
+      },
+      "ink-shell": {
+        "role": "neutral",
+        "displayName": "黑金 · 对照底",
+        "tonalRamp": [
+          "oklch(15% 0.0028 254.1)",
+          "oklch(26% 0.0055 254.1)",
+          "oklch(38% 0.0087 254.1)",
+          "oklch(50% 0.0111 254.1)",
+          "oklch(62% 0.0117 254.1)",
+          "oklch(74% 0.0111 254.1)",
+          "oklch(86% 0.0080 254.1)",
+          "oklch(95% 0.0032 254.1)"
+        ]
+      },
+      "ink-mid": {
+        "role": "neutral",
+        "displayName": "黑金 · 表头底",
+        "tonalRamp": [
+          "oklch(15% 0.0028 248.3)",
+          "oklch(26% 0.0055 248.3)",
+          "oklch(38% 0.0087 248.3)",
+          "oklch(50% 0.0111 248.3)",
+          "oklch(62% 0.0117 248.3)",
+          "oklch(74% 0.0111 248.3)",
+          "oklch(86% 0.0080 248.3)",
+          "oklch(95% 0.0032 248.3)"
+        ]
+      },
+      "ink-raised": {
+        "role": "neutral",
+        "displayName": "黑金 · 次按钮底",
+        "tonalRamp": [
+          "oklch(15% 0.0029 243.2)",
+          "oklch(26% 0.0057 243.2)",
+          "oklch(38% 0.0090 243.2)",
+          "oklch(50% 0.0116 243.2)",
+          "oklch(62% 0.0122 243.2)",
+          "oklch(74% 0.0116 243.2)",
+          "oklch(86% 0.0083 243.2)",
+          "oklch(95% 0.0033 243.2)"
+        ]
+      },
+      "ink-line": {
+        "role": "neutral",
+        "displayName": "黑金 · 分隔线",
+        "tonalRamp": [
+          "oklch(15% 0.0025 236.8)",
+          "oklch(26% 0.0049 236.8)",
+          "oklch(38% 0.0078 236.8)",
+          "oklch(50% 0.0100 236.8)",
+          "oklch(62% 0.0105 236.8)",
+          "oklch(74% 0.0100 236.8)",
+          "oklch(86% 0.0071 236.8)",
+          "oklch(95% 0.0028 236.8)"
+        ]
+      },
+      "ink-text": {
+        "role": "neutral",
+        "displayName": "黑金 · 暖白正文",
+        "tonalRamp": [
+          "oklch(15% 0.0013 95.1)",
+          "oklch(26% 0.0025 95.1)",
+          "oklch(38% 0.0040 95.1)",
+          "oklch(50% 0.0051 95.1)",
+          "oklch(62% 0.0054 95.1)",
+          "oklch(74% 0.0051 95.1)",
+          "oklch(86% 0.0037 95.1)",
+          "oklch(95% 0.0015 95.1)"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "黑金 · 次要文字",
+        "tonalRamp": [
+          "oklch(15% 0.0010 106.5)",
+          "oklch(26% 0.0019 106.5)",
+          "oklch(38% 0.0030 106.5)",
+          "oklch(50% 0.0038 106.5)",
+          "oklch(62% 0.0040 106.5)",
+          "oklch(74% 0.0038 106.5)",
+          "oklch(86% 0.0027 106.5)",
+          "oklch(95% 0.0011 106.5)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "黑金 · 说明文字",
+        "tonalRamp": [
+          "oklch(15% 0.0014 211.0)",
+          "oklch(26% 0.0027 211.0)",
+          "oklch(38% 0.0043 211.0)",
+          "oklch(50% 0.0055 211.0)",
+          "oklch(62% 0.0058 211.0)",
+          "oklch(74% 0.0055 211.0)",
+          "oklch(86% 0.0039 211.0)",
+          "oklch(95% 0.0016 211.0)"
         ]
       }
     },
     "typographyMeta": {
+      "display": {
+        "displayName": "投影主标题",
+        "purpose": "投影放大时显示当前实验。"
+      },
       "headline": {
         "displayName": "页面标题",
-        "purpose": "当前实验或功能"
+        "purpose": "标明当前模型或查阅页。"
       },
       "title": {
         "displayName": "区域标题",
-        "purpose": "输入、结果或统计"
+        "purpose": "区分输入、筛选结果与两两覆盖样本。"
       },
       "body": {
-        "displayName": "正文",
-        "purpose": "条件与实测说明"
+        "displayName": "界面正文",
+        "purpose": "显示操作说明、输入条件和测试背景。"
       },
       "label": {
         "displayName": "样本编号",
-        "purpose": "固定宽度的样本索引"
+        "purpose": "用等宽字形对齐 Q01 至 Q06。"
+      },
+      "status": {
+        "displayName": "判定文字",
+        "purpose": "与勾或叉一起说明通过或失败。"
+      },
+      "table": {
+        "displayName": "表格正文",
+        "purpose": "对齐多行执行记录和覆盖分母。"
+      },
+      "action": {
+        "displayName": "主要操作",
+        "purpose": "在执行对照或现场重跑旁保留用例编号。"
+      },
+      "detail-count": {
+        "displayName": "投影人数变化",
+        "purpose": "突出原版与修复版的人数和本人记录数。"
       }
     },
     "shadows": [
       {
-        "name": "模型菜单",
-        "value": "0 20px 50px #030b09af",
-        "purpose": "使选择面板脱离下方读数。"
+        "name": "model-menu",
+        "value": "0 12px 38px var(--shadow)",
+        "purpose": "模型菜单浮在输入区上方，阴影随主题切换。"
       },
       {
-        "name": "临时消息",
-        "value": "0 14px 38px #02090764",
-        "purpose": "短时确认刚完成的操作。"
+        "name": "notice",
+        "value": "0 14px 38px var(--shadow)",
+        "purpose": "页面底部短暂出现的操作反馈。"
+      },
+      {
+        "name": "course-projection",
+        "value": "inset 0 0 0 1px var(--tint-line)",
+        "purpose": "较大投影画面中给命中课程补一条内边线。"
       }
     ],
     "motion": [
       {
-        "name": "按钮状态",
-        "value": "160ms ease",
-        "purpose": "切换文字、底色和边界。"
+        "name": "button",
+        "value": "0.16s ease",
+        "purpose": "按钮的文字、底色与边线同步响应悬停。"
       },
       {
-        "name": "方阵切换",
+        "name": "cube",
         "value": "460ms",
-        "purpose": "围绕选中输入小幅转动。启用减少动画后立即切换。"
+        "purpose": "选择另一条输入时短暂转向目标并强调当前格。"
+      },
+      {
+        "name": "running",
+        "value": "1s linear infinite",
+        "purpose": "仅在本机执行等待期间旋转，减少动态效果时停用动画。"
       }
     ],
     "breakpoints": [
       {
-        "name": "窄手机",
+        "name": "compact",
         "value": "380px"
       },
       {
-        "name": "手机",
+        "name": "phone",
         "value": "640px"
       },
       {
-        "name": "纵向布局",
-        "value": "879px"
+        "name": "material",
+        "value": "700px"
       },
       {
-        "name": "紧凑桌面",
+        "name": "detail-projection",
+        "value": "760px"
+      },
+      {
+        "name": "lab-projection",
+        "value": "880px"
+      },
+      {
+        "name": "compact-desktop",
         "value": "1040px"
       },
       {
-        "name": "中等桌面",
+        "name": "large-projection",
+        "value": "1100px"
+      },
+      {
+        "name": "desktop",
         "value": "1200px"
       },
       {
-        "name": "大屏",
+        "name": "wide",
         "value": "1550px"
       }
     ]
   },
   "components": [
     {
-      "name": "现场重跑",
+      "name": "执行对照",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "重跑当前输入的两版测试。",
-      "html": "<button class=\"ds-button\">现场重跑 Q01</button>",
-      "css": ".ds-button{font:680 14px Geist,'Microsoft YaHei UI',sans-serif;padding:0 17px;min-height:42px;border-radius:9px;cursor:pointer;border:1px solid transparent;transition:background-color .16s ease;color:var(--lime-ink,#19290a);background:var(--lime,#cbf86b)}.ds-button:hover{background:#dcff94;color:#0f1a03}.ds-button:active{background:#acdc4b}:focus-visible{outline:2px solid var(--focus,#ddfba7);outline-offset:3px}"
+      "description": "离线查看当前样本的两版执行记录。",
+      "html": "<button type=\"button\" class=\"ds-button ds-primary\"><svg aria-hidden=\"true\" class=\"ds-icon\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 4.5v15l12-7.5Z\"></path></svg><span>执行对照 Q01</span></button>",
+      "css": ".ds-button{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap;border:0;padding:0;background:none;cursor:pointer;font:430 15px/1.56 var(--font,Geist, \"Noto Sans SC\", \"Microsoft YaHei UI\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif);font-variant-numeric:tabular-nums;transition:background-color .16s ease,color .16s ease,border-color .16s ease}.ds-button.ds-primary{gap:9px;min-height:42px;padding:0 17px;border-radius:7px;border:1px solid transparent;background:var(--accent,#8c571b);color:var(--accent-ink,#fffefa);font-size:14px;font-weight:680}.ds-primary .ds-icon{fill:currentColor;stroke-width:2}.ds-primary:hover:not(:disabled){background:var(--accent-hover,#734411)}.ds-primary:active:not(:disabled){background:var(--accent-pressed,#563709)}.ds-button:disabled{opacity:.48;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}.ds-button:focus-visible{outline:2px solid var(--focus,#744009);outline-offset:3px}"
     },
     {
-      "name": "导出",
+      "name": "投影放大",
       "kind": "button",
-      "refersTo": "button-secondary",
-      "description": "保存筛选后的编号和结果。",
-      "html": "<button class=\"ds-button\">导出筛选结果</button>",
-      "css": ".ds-button{font:680 14px Geist,'Microsoft YaHei UI',sans-serif;padding:0 17px;min-height:42px;border-radius:9px;cursor:pointer;border:1px solid transparent;transition:background-color .16s ease;color:var(--ink,#f0f7f4);background:var(--raised,#1b3932);border-color:var(--line,#29443d);font-weight:550}.ds-button:hover{background:var(--hover,#204138);border-color:#64887b}.ds-button:active{border-color:var(--teal,#58e5bb)}:focus-visible{outline:2px solid var(--focus,#ddfba7);outline-offset:3px}"
+      "refersTo": "button-tool",
+      "description": "实验和详情共用投影设置。",
+      "html": "<button type=\"button\" class=\"ds-tool ds-project-toggle\" title=\"投影放大 (P)\" aria-keyshortcuts=\"P\" aria-pressed=\"false\"><svg aria-hidden=\"true\" class=\"ds-icon\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 10h6m-3-3v6M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6\"></path></svg><span>投影放大</span></button>",
+      "css": ".ds-tool{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap;border:0;padding:0;background:none;cursor:pointer;font:430 15px/1.56 var(--font,Geist, \"Noto Sans SC\", \"Microsoft YaHei UI\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif);font-variant-numeric:tabular-nums;transition:background-color .16s ease,color .16s ease,border-color .16s ease}.ds-tool{height:38px;gap:7px;padding:0 12px;border-radius:7px;color:var(--secondary,#3e464a);font-size:14px;font-weight:550}.ds-tool:hover:not(:disabled){background:var(--raised,#eae9e3);color:var(--ink,#181c21)}.ds-tool[aria-pressed=\"true\"]{color:var(--accent,#8c571b);background:var(--tint,#f4ead7)}.ds-tool:disabled{opacity:.48;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-tool{transition:none}}.ds-tool:focus-visible{outline:2px solid var(--focus,#744009);outline-offset:3px}"
     },
     {
-      "name": "实验导航",
+      "name": "主导航",
       "kind": "nav",
-      "refersTo": "nav-active",
-      "description": "当前视图和其他查阅入口。",
-      "html": "<nav class=\"ds-top\"><a href=\"#lab\" aria-current=\"page\">组合实验</a><a href=\"#cover\">覆盖分析</a><a href=\"#cases\">用例库</a></nav>",
-      "css": ".ds-top{display:flex;gap:26px;background:var(--shell,#0b1a17);padding:0 22px}.ds-top a{font:540 15px/64px \"Microsoft YaHei UI\",sans-serif;text-decoration:none;color:var(--secondary,#b5c9c3);border-bottom:3px solid transparent}.ds-top a:hover{color:var(--ink,#f0f7f4)}.ds-top [aria-current]{color:var(--lime,#cbf86b);border-color:currentColor}:focus-visible{outline:2px solid var(--focus,#ddfba7);outline-offset:3px}"
+      "refersTo": "navigation-current",
+      "description": "下划线和金色文字标出当前页面。",
+      "html": "<nav aria-label=\"主要功能\" class=\"ds-nav\"><a href=\"#lab\" aria-current=\"page\">组合实验</a><a href=\"#cover\">覆盖分析</a><a href=\"#cases\">用例库</a><a href=\"#bugs\">缺陷复测</a><a href=\"#team\">分工与证据</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:clamp(20px,2.3vw,40px);font:540 15px/1.56 var(--font,Geist, \"Noto Sans SC\", \"Microsoft YaHei UI\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif);background:var(--masthead,rgb(251 250 247 / 76%));border-bottom:1px solid var(--line,#d4d3ca);overflow-x:auto}.ds-nav a{display:inline-flex;height:72px;align-items:center;position:relative;color:var(--secondary,#3e464a);white-space:nowrap;text-decoration:none}.ds-nav a:hover{color:var(--ink,#181c21)}.ds-nav [aria-current]{color:var(--accent,#8c571b)}.ds-nav [aria-current]::after{content:\"\";position:absolute;bottom:0;left:5%;right:5%;height:3px;background:var(--accent,#8c571b);border-radius:1px}@media(max-width:640px){.ds-nav{font-size:13px;gap:8px;justify-content:space-between}.ds-nav a{height:44px}}.ds-nav a:focus-visible{outline:2px solid var(--focus,#744009);outline-offset:3px}"
     },
     {
-      "name": "记录检索",
-      "kind": "input",
-      "refersTo": "search",
-      "description": "按编号、课程、方法或返回值检索。",
-      "html": "<input class=\"ds-search\" type=\"search\" aria-label=\"搜索用例\" placeholder=\"编号、课程、方法或返回值\">",
-      "css": ".ds-search{border:1px solid var(--line,#29443d);border-radius:9px;color:var(--ink,#f0f7f4);background:var(--panel,#10231f);padding:0 13px;font-size:14px;width:250px;height:42px}.ds-search::placeholder{color:var(--muted,#9ab5ab)}.ds-search:hover{border-color:#617f73}.ds-search:focus{border-color:var(--teal,#58e5bb)}:focus-visible{outline:2px solid var(--focus,#ddfba7);outline-offset:3px}"
+      "name": "专业条件",
+      "kind": "custom",
+      "refersTo": "option-selected",
+      "description": "当前条件与方阵坐标同步更新。",
+      "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"专业\"><button type=\"button\" class=\"ds-option\" aria-pressed=\"true\">计算机</button><button type=\"button\" class=\"ds-option\" aria-pressed=\"false\">数学</button></div>",
+      "css": ".ds-option{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap;border:0;padding:0;background:none;cursor:pointer;font:430 15px/1.56 var(--font,Geist, \"Noto Sans SC\", \"Microsoft YaHei UI\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif);font-variant-numeric:tabular-nums;transition:background-color .16s ease,color .16s ease,border-color .16s ease}.ds-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px;gap:2px;border-radius:8px;background:var(--well,#eeede8)}.ds-seg .ds-option{min-height:clamp(32px,4.1vh,45px);padding:3px 2px;border-radius:7px;color:var(--muted,#555e63);font-size:14px;font-weight:510;line-height:1.2}.ds-seg button:hover:not([aria-pressed=\"true\"],:disabled){color:var(--ink,#181c21);background:var(--mid,#f2f1ec)}.ds-seg button[aria-pressed=\"true\"]{color:var(--tint-ink,#61390b);background:var(--tint-strong,#ead7b5);font-weight:640}.ds-seg button[aria-pressed=\"true\"]::before{content:\"\";width:5px;height:5px;background:var(--accent,#8c571b);border-radius:50%;display:inline-block;margin:0 6px 2px 0}@media(max-width:1040px){.ds-seg button[aria-pressed=\"true\"]::before{display:none}}.ds-option:disabled{opacity:.48;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-option{transition:none}}.ds-option:focus-visible{outline:2px solid var(--focus,#744009);outline-offset:3px}"
     },
     {
       "name": "两两覆盖样本",
       "kind": "card",
-      "refersTo": "sample",
-      "description": "六个柱形对应当前六因素输入。",
-      "html": "<button class=\"ds-sample\" aria-pressed=\"true\"><b>Q01</b><svg width=\"45\" height=\"24\" viewBox=\"0 0 45 24\" aria-hidden=\"true\"><path d=\"M3 22v-9m16 9v-9m8 9v-9m8 9v-9m8 9v-9\" opacity=\".5\" stroke=\"currentColor\" stroke-width=\"4\"/><path d=\"M11 22V2\" stroke=\"currentColor\" stroke-width=\"5\"/></svg>2 门</button>",
-      "css": ".ds-sample{display:flex;align-items:center;justify-content:space-between;width:220px;padding:0 16px;font:14px \"Microsoft YaHei UI\",sans-serif;border-radius:11px;border:1px solid var(--line,#29443d);background:var(--panel,#10231f);height:70px;color:var(--ink,#f0f7f4)}.ds-sample b{font:650 16px 'Geist Mono',monospace}.ds-sample[aria-pressed=true]{background:#243b24;border-color:#b5e768;color:var(--lime,#cbf86b)}.ds-sample:hover{background:#1b382d;border-color:#5a8270}.ds-sample:active{border-color:var(--lime,#cbf86b)}:focus-visible{outline:2px solid var(--focus,#ddfba7);outline-offset:3px}"
+      "refersTo": "sample-selected",
+      "description": "Q01 的六根短柱对应编码 010000，右侧保留两门命中结果。",
+      "html": "<button type=\"button\" class=\"ds-sample\" title=\"专业 计算机，学分 3 学分，余位 不限，级别 不限，教师 不限，关键词 不限\" aria-label=\"Q01\" aria-pressed=\"true\"><span class=\"ds-sample-id\">Q01</span><span class=\"ds-sample-bits\" aria-hidden=\"true\"><i class=\"ds-bit ds-bit-0\"></i><i class=\"ds-bit ds-bit-1\"></i><i class=\"ds-bit ds-bit-0\"></i><i class=\"ds-bit ds-bit-0\"></i><i class=\"ds-bit ds-bit-0\"></i><i class=\"ds-bit ds-bit-0\"></i></span><span class=\"ds-sample-hit\">2 门</span></button>",
+      "css": ".ds-sample{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap;border:0;padding:0;background:none;cursor:pointer;font:430 15px/1.56 var(--font,Geist, \"Noto Sans SC\", \"Microsoft YaHei UI\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif);font-variant-numeric:tabular-nums;transition:background-color .16s ease,color .16s ease,border-color .16s ease}.ds-sample{gap:8px;justify-content:space-between;border-radius:9px;border:1px solid var(--line,#d4d3ca);padding:0 clamp(12px,1.1vw,19px);height:clamp(61px,7.8vh,84px);background:var(--panel,#fffefa);color:var(--ink,#181c21)}.ds-sample:hover{background:var(--mid,#f2f1ec);border-color:var(--ring,#846a45)}.ds-sample[aria-pressed=\"true\"]{background:var(--tint,#f4ead7);border-color:var(--tint-line,#a87b3e);color:var(--accent,#8c571b)}.ds-sample-id{font:650 clamp(15px,1.13vw,19px)/1.56 var(--mono,\"Geist Mono\", Consolas, monospace)}.ds-sample-bits{display:flex;gap:3px;align-items:flex-end}.ds-bit{display:block;border-radius:1.5px;width:5px;height:10px;background:var(--bar-base,#a5a79f)}.ds-bit-1{height:21px;background:var(--bar,#6a7275)}.ds-sample[aria-pressed=\"true\"] .ds-bit-1{background:var(--accent,#8c571b)}.ds-sample[aria-pressed=\"true\"] .ds-bit-0{background:var(--tint-line,#a87b3e)}.ds-sample-hit{font-size:13px;color:var(--secondary,#3e464a);white-space:nowrap}.ds-sample[aria-pressed=\"true\"] .ds-sample-hit{color:var(--accent,#8c571b)}.ds-sample:disabled{opacity:.48;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-sample{transition:none}}.ds-sample:focus-visible{outline:2px solid var(--focus,#744009);outline-offset:3px}"
     },
     {
-      "name": "条件控制",
+      "name": "命中课程",
+      "kind": "card",
+      "refersTo": "course-hit",
+      "description": "展示课程名、专业、学分、余位及命中判定。",
+      "html": "<button type=\"button\" class=\"ds-course ds-hit\" title=\"王宁，1 级，基础知识与测试方法\"><span class=\"ds-book-icon\"><svg aria-hidden=\"true\" class=\"ds-icon\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 4.5h19V17h-19zM8 20h8M12 17v3M6 9l2 2-2 2M11 13h4\"></path></svg></span><span class=\"ds-course-name\"><b>软件测试</b><small>计算机 · 3 学分 · 余 1 席</small></span><span class=\"ds-course-status\"><svg aria-hidden=\"true\" class=\"ds-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m4.5 12 5 5L20 6.5\"></path></svg>命中</span><svg aria-hidden=\"true\" class=\"ds-icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 6 6 6-6 6\"></path></svg></button>",
+      "css": ".ds-course{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap;border:0;padding:0;background:none;cursor:pointer;font:430 15px/1.56 var(--font,Geist, \"Noto Sans SC\", \"Microsoft YaHei UI\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif);font-variant-numeric:tabular-nums;transition:background-color .16s ease,color .16s ease,border-color .16s ease}.ds-course{justify-content:flex-start;gap:11px;text-align:left;min-height:55px;padding:8px;border-radius:8px;white-space:normal}.ds-course.ds-hit{background:var(--tint,#f4ead7);color:var(--tint-ink,#61390b)}.ds-course.ds-hit:hover{background:var(--tint-strong,#ead7b5)}.ds-course>.ds-icon{color:var(--muted,#555e63)}.ds-book-icon{display:grid;place-items:center;border-radius:9px;width:39px;height:39px;background:var(--tint-strong,#ead7b5);color:var(--tint-ink,#61390b)}.ds-course-name{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.ds-course-name>b{font-size:16px;font-weight:610}.ds-course-name small{font-size:12.5px;color:var(--secondary,#3e464a)}.ds-course-status{font-size:13px;color:var(--accent,#8c571b);display:flex;align-items:center;gap:4px;flex:none;font-weight:510}.ds-course-status svg{stroke-width:2.3}.ds-course:disabled{opacity:.48;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-course{transition:none}}.ds-course:focus-visible{outline:2px solid var(--focus,#744009);outline-offset:3px}"
+    },
+    {
+      "name": "用例搜索",
+      "kind": "input",
+      "refersTo": "search",
+      "description": "检索编号、课程、方法或返回值。",
+      "html": "<label class=\"ds-searchbox\"><svg aria-hidden=\"true\" class=\"ds-icon\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17.5 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM15.5 15.5 21 21\"></path></svg><input type=\"search\" value=\"\" aria-label=\"搜索用例\" placeholder=\"编号、课程、方法或返回值\" autocomplete=\"off\"></label>",
+      "css": ".ds-searchbox{box-sizing:border-box;display:flex;align-items:center;height:42px;gap:9px;padding:0 13px;border:1px solid var(--line,#d4d3ca);border-radius:7px;background:var(--panel,#fffefa);color:var(--muted,#555e63);font:430 14px/1.56 var(--font,Geist, \"Noto Sans SC\", \"Microsoft YaHei UI\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif)}.ds-searchbox:hover{border-color:var(--ring,#846a45)}.ds-searchbox:focus-within{border-color:var(--accent,#8c571b)}.ds-searchbox input{width:100%;min-width:0;height:100%;background:none;border:0;padding:0;color:var(--ink,#181c21);caret-color:var(--accent,#8c571b);font:inherit}.ds-searchbox input:focus-visible{outline:none}.ds-searchbox input::placeholder{color:var(--muted,#555e63)}"
+    },
+    {
+      "name": "离线记录",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "打开本机 Java 重跑说明。",
+      "html": "<button type=\"button\" class=\"ds-button\"><svg aria-hidden=\"true\" class=\"ds-icon\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9v11h16V9M3 4h18v5H3ZM10 13h4\"></path></svg>离线记录 · 怎样重跑</button>",
+      "css": ".ds-button{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap;border:0;padding:0;background:none;cursor:pointer;font:430 15px/1.56 var(--font,Geist, \"Noto Sans SC\", \"Microsoft YaHei UI\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif);font-variant-numeric:tabular-nums;transition:background-color .16s ease,color .16s ease,border-color .16s ease}.ds-button{gap:9px;min-height:42px;padding:0 17px;border-radius:7px;border:1px solid var(--line,#d4d3ca);background:var(--raised,#eae9e3);color:var(--ink,#181c21);font-size:14px;font-weight:550}.ds-button:hover:not(:disabled){background:var(--hover,#e3e2dd);border-color:var(--ring,#846a45)}.ds-button:disabled{opacity:.48;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}.ds-button:focus-visible{outline:2px solid var(--focus,#744009);outline-offset:3px}"
+    },
+    {
+      "name": "用例输入",
+      "kind": "chip",
+      "refersTo": "fact",
+      "description": "按原始记录显示 EN02 的入口和冲突条件。",
+      "html": "<div class=\"ds-facts\"><span>入口 <b>学生菜单</b></span><span>满员 <b>否</b></span><span>重复 <b>否</b></span><span>冲突 <b>是</b></span><span>目标课开始 <b>09:30</b></span></div>",
+      "css": ".ds-facts{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font:430 13px/1.75 var(--font,Geist, \"Noto Sans SC\", \"Microsoft YaHei UI\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif);font-variant-numeric:tabular-nums}.ds-facts span{color:var(--secondary,#3e464a);background:var(--shell,#f6f5f0);padding:5px 10px;border-radius:6px}.ds-facts b{color:var(--ink,#181c21);font-weight:580}"
+    },
+    {
+      "name": "投影中的执行对照",
       "kind": "custom",
-      "refersTo": "board",
-      "description": "切换当前课程的学分条件。",
-      "html": "<div class=\"ds-control\"><span>学分</span><div><button>2 学分</button><button aria-pressed=\"true\">3 学分</button></div></div>",
-      "css": ".ds-control{display:flex;align-items:center;gap:20px;font:14px \"Microsoft YaHei UI\",sans-serif;padding:22px;border-radius:15px;background:var(--panel,#10231f);color:var(--secondary,#b5c9c3)}.ds-control div{background:#091a16;padding:3px;border-radius:10px}.ds-control button{border:0;border-radius:7px;padding:9px 16px;color:var(--muted,#9ab5ab);background:none}.ds-control button:hover{background:var(--mid,#142c26)}.ds-control [aria-pressed]{color:#c0ffe7;background:#225241}.ds-control button:active{color:var(--lime,#cbf86b)}:focus-visible{outline:2px solid var(--focus,#ddfba7);outline-offset:3px}"
+      "refersTo": "verdict-ink",
+      "description": "EN02 的预期在上，原版失败与修复版通过并排对照。",
+      "html": "<div class=\"ds-verdict-grid\"><div><h3>预期</h3><p><span class=\"ds-response-text\">Failed to enroll in course. Please check the course ID and try again. </span><strong class=\"ds-count-change\">人数1→1，本人记录0条</strong></p></div><div><h3>原版 <span class=\"ds-status ds-fail\"><svg aria-hidden=\"true\" class=\"ds-icon\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 6 12 12M6 18 18 6\"></path></svg>失败</span></h3><p><span class=\"ds-response-text\">Successfully enrolled in course. </span><strong class=\"ds-count-change\">人数1→2，本人记录1条</strong></p><small>已有课09:00–10:00，目标课09:30–10:30</small></div><div><h3>修复版 <span class=\"ds-status ds-pass\"><svg aria-hidden=\"true\" class=\"ds-icon\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM8 12l3 3 5-6\"></path></svg>通过</span></h3><p><span class=\"ds-response-text\">Failed to enroll in course. Please check the course ID and try again. </span><strong class=\"ds-count-change\">人数1→1，本人记录0条</strong></p><small>已有课09:00–10:00，目标课09:30–10:30</small></div></div>",
+      "css": ".ds-verdict-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;overflow:hidden;border-radius:11px;background:var(--line,#3e4448);font:430 17px/1.55 var(--font,Geist, \"Noto Sans SC\", \"Microsoft YaHei UI\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif);font-variant-numeric:tabular-nums;color:var(--ink,#fffefa)}.ds-verdict-grid>div{padding:13px 16px;background:var(--shell,#14181d)}.ds-verdict-grid>div:first-child{display:flex;align-items:baseline;gap:16px;grid-column:1/-1}.ds-verdict-grid>div:not(:first-child){display:flex;flex-direction:column}.ds-verdict-grid>div:has(.ds-fail){background:var(--danger-fill,#422d2c)}.ds-verdict-grid>div:last-child:has(.ds-pass){background:var(--tint,#393126)}.ds-verdict-grid h3{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;margin:0 0 5px;font-size:19px;font-weight:610;line-height:1.36;color:var(--ink,#fffefa)}.ds-verdict-grid p{margin:0;font-size:16px;line-height:1.52;overflow-wrap:anywhere}.ds-verdict-grid>div:not(:first-child) p{display:flex;flex-direction:column;justify-content:space-between;flex:1}.ds-verdict-grid small{display:block;margin-top:7px;color:var(--secondary,#e1e1de);font-size:15px;line-height:1.6;overflow-wrap:anywhere}.ds-status{display:inline-flex;gap:4px;align-items:center;white-space:nowrap;font-size:18px;font-weight:690}.ds-status svg{stroke-width:2}.ds-fail,.ds-verdict-grid>div:has(.ds-fail) .ds-count-change{color:var(--danger,#f49b8e)}.ds-pass{color:var(--pass,#efd5a8)}.ds-verdict-grid>div:has(.ds-pass) .ds-count-change{color:var(--tint-ink,#ffe4b7)}.ds-count-change{display:block;margin-top:4px;font-weight:690}.ds-verdict-grid>div:not(:first-child) .ds-count-change{font-size:24px;margin-block:8px 3px}@media(max-width:640px){.ds-verdict-grid{grid-template-columns:1fr}.ds-verdict-grid>div:first-child{display:block}}"
     }
   ],
   "narrative": {
-    "northStar": "课堂排课墙",
-    "overview": "学生改变一个选课条件时，应能同时看到代表这次输入的方块和命中课程。讲解者选中一条样本时，其他人从相同的编号回查原始断言。\n\n三维方阵负责解释输入空间，平铺方阵供逐条查找。两种排列共享当前选择。覆盖分析、用例库和复测沿用这些编号。",
+    "northStar": "课堂演示中的组合方阵",
+    "overview": "讲解者从 Q01 切到 Q06，听众要看清哪几个条件变了，为什么只剩一门课。金色方块标出当前输入，引线指向全量编号。沿着同一组编号，可以从方阵找到样本、命中课程和原始断言。\n\n暖白宣纸沿用课件里的淡墨山水，石墨黑金沿用暗底上的香槟金波纹。远山留在页边，表格、课程和返回值落在实色面板上。课堂投影放大关键数字，课后查阅保留逐项核对所需的细节。",
     "keyCharacteristics": [
-      "先显示输入和结果，原因可逐项展开。",
-      "通过、失败与覆盖缺口均有文字或数字。",
-      "本次运行与存档分开显示。"
+      "一次只突出一个输入，其他样本保留可辨认的灰阶。",
+      "编号、条件、命中结果和执行记录相互对应。",
+      "每个结论都能回查输入、预期、实测值和报告。"
     ],
-    "rules": [],
+    "rules": [
+      {
+        "name": "选中状态",
+        "body": "方阵里只有当前格用金色。切换主题时，图例、平铺格和立体方块一起换色。平铺视图中的原版失败另加红点，详情保留“失败”文字和叉形图标。",
+        "section": "colors"
+      },
+      {
+        "name": "统计口径",
+        "body": "分母要写清统计对象。六因素示例中，“6 / 64 条”表示从 64 条有效输入中选了 6 条，“60 / 60 个取值对”表示 60 个可行的二元取值对全部得到覆盖。两者都不表示测试通过率。",
+        "section": "typography"
+      },
+      {
+        "name": "编号位置",
+        "body": "当前格即使在方阵内部，也要能顺着引线找到编号。标注避开上方的视图切换按钮和下方的图例。",
+        "section": "elevation"
+      }
+    ],
     "dos": [
-      "保留样本与全量编号的对应关系。",
-      "尽量让投影画面同时呈现操作和变化结果。"
+      "用同一条记录核对选项、编码、方块、命中数和原始断言。",
+      "在两套主题中都检查金色当前格、灰色样本和带图标的判定文字。",
+      "让投影上的人数变化与报告中的实际返回值逐字对应。"
     ],
     "donts": [
-      "避免仅凭颜色传递失败或选中状态。",
-      "不用动态计算或现场重跑覆盖存档值。",
-      "不把未执行的组合描述为测试通过。"
+      "不要用选中格的金色表示其余样本，也不要仅凭颜色区分测试结果。",
+      "不要把命中数和组合覆盖率当成通过率。",
+      "不要用现场重跑覆盖存档，也不要混算常规回归和课堂对照。",
+      "不要为投影自行编造输入、状态、人数和报告链接。"
     ]
   }
 }

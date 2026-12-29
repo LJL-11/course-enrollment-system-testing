@@ -144,7 +144,7 @@ function renderMember() {
   $("#person").innerHTML =
     `<div class="person-title"><div><h2>${m.name}</h2><p>${esc(m.focus)}</p></div><span class="numeric">${m.tests} 项</span></div>
         <p><code>${esc(m.cls)}</code> · ${m.req || "R" + m.n}</p>
-        <div class="personal-outcome">${bar("原版通过", m.tests - m.failed, m.tests, "cyan")}${bar("修复版通过", m.tests, m.tests, "teal")}</div>
+        <div class="personal-outcome">${bar("原版通过", m.tests - m.failed, m.tests, "metal")}${bar("修复版通过", m.tests, m.tests, "accent")}</div>
         <h3>规则与边界</h3><p>${esc(m.rule)}</p>
         <h3>建议核对</h3><p>${esc(m.hint)}</p>
         <p class="related-list">${m.problems.length ? "关联问题　" + m.problems.map(bugRef).join(" ") : "当前范围内没有失败断言。"}</p>

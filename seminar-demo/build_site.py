@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 WEB = HERE / "web"
 FONTS = HERE / "fonts"
 PAGE = "00_组合测试查阅.html"
-CSS = ("styles", "board", "records", "responsive")
+CSS = ("palette", "styles", "board", "records", "responsive", "projection")
 JS = ("base", "space", "lab", "coverage", "records", "evidence", "app")
 
 
@@ -21,6 +21,10 @@ def text(path):
 def render(data, out):
     out.mkdir(parents=True, exist_ok=True)
     styles = "\n".join(text(WEB / (f + ".css")) for f in CSS)
+    for theme in ("paper", "ink"):
+        # Use the same background plates in the offline file and the local Java demo.
+        plate = b64encode((WEB / "art" / (theme + ".webp")).read_bytes()).decode("ascii")
+        styles = styles.replace("@@" + theme + "@@", plate)
     for family in ["geist", "geist-mono"]:
         encoded = b64encode((FONTS / (family + "-latin-wght-normal.woff2")).read_bytes()).decode()
         license_text = text(FONTS / (family + "-LICENSE.txt")).replace("*/", "* /")

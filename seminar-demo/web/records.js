@@ -282,11 +282,17 @@ function downloadCases(rows, name) {
   ]);
 }
 on("export-query", () => downloadCases(filtered, "测试执行明细_" + filtered.length + "项"));
+// Emphasize the count change returned by Java. textContent remains the verbatim observation.
+function observationText(value) {
+  const parts = /^(.*?)(人数\d+→\d+，本人记录\d+条)$/u.exec(value);
+  if (!parts) return esc(value);
+  return `<span class="response-text">${esc(parts[1])}</span><strong class="count-change">${esc(parts[2])}</strong>`;
+}
 function compareResult(r) {
   return `<div class="verdict-grid">
-        <div><h3>${r.unit && !r.setup ? "断言主题" : "预期"}</h3><p>${esc(r.expected)}</p></div>
-        <div><h3>原版 ${status(r.status)}</h3><p>${esc(r.actual)}</p>${r.evidence ? `<small>${esc(r.evidence)}</small>` : ""}</div>
-        <div><h3>修复版 ${status(r.retest)}</h3><p>${esc(r.fixed)}</p>${r.after ? `<small>${esc(r.after)}</small>` : ""}</div>
+        <div><h3>${r.unit && !r.setup ? "断言主题" : "预期"}</h3><p>${observationText(r.expected)}</p></div>
+        <div><h3>原版 ${status(r.status)}</h3><p>${observationText(r.actual)}</p>${r.evidence ? `<small>${esc(r.evidence)}</small>` : ""}</div>
+        <div><h3>修复版 ${status(r.retest)}</h3><p>${observationText(r.fixed)}</p>${r.after ? `<small>${esc(r.after)}</small>` : ""}</div>
     </div>`;
 }
 function openRecord(id) {
@@ -341,8 +347,8 @@ function syncRunState() {
     ([, o, status, actual]) =>
       o.status === status && (o.observation ? o.observation === actual : r.unit && !r.setup),
   );
-  box.innerHTML = `<div class="run-heading"><strong>本次运行</strong><small>${esc(v.when)} · ${v.elapsed} ms</small></div>
-      ${lines.map(([label, o]) => `<p>${label} ${status(o.status)} <span>${esc(o.observation || o.errorType || "断言通过")}</span></p>`).join("")}
+  box.innerHTML = `<div class="run-heading" data-matches="${same}"><strong>本次运行</strong><small>${esc(v.when)} · ${v.elapsed} ms</small></div>
+      ${lines.map(([label, o]) => `<p>${label} ${status(o.status)} <span>${observationText(o.observation || o.errorType || "断言通过")}</span></p>`).join("")}
       <b class="${same ? "pass" : "fail"}">${same ? "本次结果与存档一致" : "结果与存档不同，请复查环境和测试输入"}</b>`;
 }
 async function runRecord(id) {

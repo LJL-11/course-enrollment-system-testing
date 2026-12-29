@@ -688,7 +688,7 @@
     right: auto;
     width: 6px;
     height: 6px;
-    background: var(--teal);
+    background: var(--accent);
     border-radius: 50%;
     position: absolute;
     transform: translate(9px, -8px);
@@ -1212,7 +1212,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    color: var(--teal);
+    color: var(--accent);
     text-align: left;
     width: 100%;
     font-weight: 560;

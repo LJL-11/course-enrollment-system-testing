@@ -85,6 +85,38 @@ on("info", () =>
     <p class="desc">若只拷贝本页，实验与数据仍可用。打开外部报告需要保留相邻目录。</p>`,
   ),
 );
+// The choice belongs to this presentation. Reloading a scene link restores its intended colors.
+function applyTheme(theme) {
+  const ink = theme === "ink";
+  const button = $("#theme");
+  document.documentElement.dataset.theme = theme;
+  const background = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  $('meta[name="theme-color"]').content = background;
+  button.innerHTML = icon(ink ? "sun" : "moon");
+  button.title = (ink ? "切换至暖白宣纸" : "切换至石墨黑金") + " (T)";
+  button.setAttribute("aria-label", button.title);
+  scene.recolor(theme);
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.dataset.theme === "ink" ? "paper" : "ink");
+}
+on("theme", toggleTheme);
+applyTheme(document.documentElement.dataset.theme);
+
+// Keep the same controls, selected sample and live run when enlarged for projection.
+function setProjection(enabled) {
+  document.body.classList.toggle("projecting", enabled);
+  const title = enabled ? "退出放大" : "投影放大";
+  $$(".project-toggle").forEach((b) => {
+    b.title = title + " (P)";
+    b.setAttribute("aria-label", title);
+    b.setAttribute("aria-pressed", String(enabled));
+    b.innerHTML = icon(enabled ? "shrinkView" : "zoom") + (b.classList.contains("square") ? "" : `<span>${title}</span>`);
+  });
+  if (dialog.open) $("#detailBody").scrollTop = 0;
+  else if (page === "lab") window.scrollTo(0, 0);
+}
+on("project", () => setProjection(!document.body.classList.contains("projecting")));
 function full() {
   const op = document.fullscreenElement
     ? document.exitFullscreen?.()
@@ -207,7 +239,7 @@ on("guide", () =>
     "课堂演示与操作",
     `<p>从课程筛选出发，验证取值对，检查三因素缺口，再复现选课冲突并打开证据。</p>
   <div class="tour-steps">${tourSteps.map(([name], i) => act("tour-at", i, "<code>" + num(i + 1) + "</code>" + name + icon("right", 16), "step")).join("")}</div>
-  <div class="shortcuts"><p><kbd>F</kbd> 全屏　<kbd>H</kbd> 打开此页　<kbd>Esc</kbd> 退出演示或关闭详情</p>
+  <div class="shortcuts"><p><kbd>F</kbd> 全屏　<kbd>P</kbd> 投影放大　<kbd>T</kbd> 切换暖白与黑金　<kbd>H</kbd> 打开此页　<kbd>Esc</kbd> 退出演示或关闭详情</p>
   <p><kbd>←</kbd> <kbd>→</kbd> 切换样本或演示步骤　<kbd>1</kbd>–<kbd>6</kbd> 定位样本</p></div>`,
   ),
 );
@@ -216,7 +248,13 @@ on("tour-at", (n) => {
   startTour(+n);
 });
 document.addEventListener("keydown", (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey || dialog.open) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+  const typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable;
+  if (!typing && !e.repeat && e.key.toLowerCase() === "t") return toggleTheme();
+  if (!typing && !e.repeat && e.key.toLowerCase() === "p" && (dialog.open || page === "lab")) {
+    return actions.get("project")();
+  }
+  if (dialog.open) return;
   if (e.key === "Escape") {
     if (!$("#modelList").hidden) {
       closeModels();
@@ -224,9 +262,10 @@ document.addEventListener("keydown", (e) => {
       return;
     }
     if (tour >= 0) endTour();
+    else if (page === "lab" && document.body.classList.contains("projecting")) setProjection(false);
     return;
   }
-  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (typing) return;
   if (!$("#modelList").hidden && ["ArrowUp", "ArrowDown"].includes(e.key)) {
     e.preventDefault();
     const rows = $$(".model-option");
@@ -257,4 +296,5 @@ document.addEventListener("keydown", (e) => {
 });
 changeModel(1);
 route();
+if (new URLSearchParams(location.search).get("project") === "1") setProjection(true);
 detectLive();

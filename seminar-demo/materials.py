@@ -79,7 +79,7 @@ FOCUS = {
 
 def link(url, title, primary=False):
     return (
-        f'<a class="{"main" if primary else ""}" href="{e(quote(url, safe="/#:.()[]_-"))}">{e(title)}</a>'
+        f'<a class="{"main" if primary else ""}" href="{e(quote(url, safe="/#:.()[]_-?=&"))}">{e(title)}</a>'
     )
 
 
@@ -609,13 +609,17 @@ def page_guide(data, out):
         link(ISSUES, "问题复测"),
         link(MODEL, "模型规则"),
     )
+    body += bar(
+        link(PAGE + "?project=1&theme=paper#lab/Q01", "放大演示 · 课程筛选 Q01"),
+        link(PAGE + "?project=1&theme=ink#cases/EN02", "放大演示 · 选课冲突 EN02"),
+    )
     body += """<h2>两种打开方式</h2>
     <ol>
     <li><strong>离线查阅。</strong>双击 <code>00_组合测试查阅.html</code>，推荐使用 Chrome 或 Edge。输入切换会查询存档的 Java 返回结果。覆盖分析能在浏览器重算。打开报告时保留相邻文件夹。</li>
     <li><strong>本机运行。</strong>使用 Java 17 或 21。Windows 双击 <code>00_现场运行.cmd</code>，macOS 或 Linux 运行 <code>sh 00_现场运行.sh</code>。页面未自动打开时，复制启动窗口里的 127.0.0.1 地址。保持启动窗口开启。每次点击“现场重跑两版”，会在独立临时目录各运行一次选中的 JUnit 测试。关闭窗口或按 Ctrl+C 退出。</li>
     </ol>
     <h2>现场讲解路线</h2>
-    <p>点击“课堂演示”。左右方向键前后切换，F 全屏，H 查看路线。关闭演示仍可操作实验。单独按数字键 1–6 可选 Q01–Q06。投影分辨率较低时可使用浏览器全屏。</p>"""
+    <p>点击“课堂演示”。左右方向键前后切换，F 全屏，H 查看路线。在组合实验和用例详情中，按 P 放大投影，按 T 切换暖白与黑金，当前用例和执行记录都会保留。关闭演示仍可操作实验。单独按数字键 1–6 可选 Q01–Q06。投影分辨率较低时可使用浏览器全屏。</p>"""
     body += table(
         ["演示", "操作", "可核对的现象"],
         [

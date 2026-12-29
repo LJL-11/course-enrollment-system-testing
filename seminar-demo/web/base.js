@@ -53,6 +53,10 @@ const all = data.tests.map((t) => {
 const lookup = Object.fromEntries(all.map((r) => [r.short, r]));
 const indexOfId = Object.fromEntries(all.map((r) => [r.id, r]));
 const paths = {
+  zoom: "M7 10h6m-3-3v6M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6",
+  shrinkView: "M7 10h6m4 0a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6",
+  moon: "M20.9 13.6A9.2 9.2 0 0 1 10.4 3.1a9.1 9.1 0 1 0 10.5 10.5Z",
+  sun: "M16.4 12a4.4 4.4 0 1 1-8.8 0 4.4 4.4 0 0 1 8.8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5",
   archive: "M4 9v11h16V9M3 4h18v5H3ZM10 13h4",
   help: "M9 9a3.1 3.1 0 1 1 5.2 2.3C13 12.4 12 12.5 12 14M12 17h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z",
   full: "M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5",

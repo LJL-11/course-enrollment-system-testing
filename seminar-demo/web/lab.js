@@ -246,12 +246,16 @@ on("course", (i) => {
     flags = flagsFor(c);
   const actual = [c[1], c[2] + " 学分", c[5] + " 席", c[3] + " 级", c[4], c[0] + " · " + c[6]];
   const hit = r.actual.split("、").includes(c[0]);
+  const attribute = (j) => {
+    const text = esc(actual[j]);
+    return j === 5 && r.vector[5] ? text.replaceAll("基础", "<mark>基础</mark>") : text;
+  };
   showDetail(
     esc(c[0]) + "　" + (hit ? "命中" : "未命中"),
     `
         <p class="desc">${esc(c[6])}。教师${c[4]}，${c[3]} 级，容量 2 人。</p>
         <table class="table flag-table"><thead><tr><th>因素</th><th>要求</th><th>课程属性</th><th>判定</th></tr></thead>
-        <tbody>${flags.map((v, j) => `<tr><td>${columnNames[lab.mi][j]}</td><td>${displayValue(lab.mi, j, r.vector[j])}</td><td>${esc(actual[j])}</td><td class="${v ? "pass" : "fail"}">${v ? "符合" : "排除"}</td></tr>`).join("")}</tbody></table>
+        <tbody>${flags.map((v, j) => `<tr><td>${columnNames[lab.mi][j]}</td><td>${displayValue(lab.mi, j, r.vector[j])}</td><td>${attribute(j)}</td><td class="${v ? "pass" : "fail"}">${v ? "符合" : "排除"}</td></tr>`).join("")}</tbody></table>
         <p class="section-text">课程需满足所有启用的条件。列表按因素顺序显示第一项不符的原因。</p>
         <div class="actions-row">${ref(r.id, "button primary", "查看 " + r.id + " 的执行对照")}</div>`,
   );
@@ -266,7 +270,7 @@ on("cube-help", () => {
         : "每格是一条满足约束的输入，按用例编号排列。点击格子，左侧输入和右侧输出会同步更新。";
   showDetail(
     "如何阅读组合图",
-    `<p>${desc}</p>${coursesActive() ? "<p>拖动可旋转，按 Home 恢复视角。样本与当前格会透过前排显示。切至平铺可精确选中内部格子。</p>" : ""}<p>黄绿色代表当前选择，薄荷绿标记 ${m.selected} 条两两覆盖样本。样本也是全量组合的一部分。红点表示该输入在原版执行时失败。</p>${act("flat-now", "", "切到平铺", "button primary")}`,
+    `<p>${desc}</p>${coursesActive() ? "<p>拖动可旋转，按 Home 恢复视角。样本与当前格会透过前排显示。切至平铺可精确选中内部格子。</p>" : ""}<p>金色标出当前选择，银灰色标出其余样本。共有 ${m.selected} 条两两覆盖样本，它们都属于全量组合。红点表示该输入在原版执行时失败。</p>${act("flat-now", "", "切到平铺", "button primary")}`,
   );
 });
 on("flat-now", () => {

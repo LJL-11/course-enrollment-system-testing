@@ -21,7 +21,7 @@
 }
 .cover-side,
 #person {
-  background: #0e201c;
+  background: var(--shell);
   border-left: 1px solid var(--line);
 }
 .matrix-wrap {
@@ -44,19 +44,19 @@
   color: var(--secondary);
 }
 .tone-1 {
-  color: var(--teal);
+  color: var(--accent);
 }
 .tone-2,
 .tone-3,
 .tone-4 {
-  color: var(--cyan);
+  color: var(--metal);
 }
 .matrix tbody td.selected-col {
-  background: #1a3931;
+  background: var(--tint);
 }
 .matrix th.selected-col {
-  color: var(--lime);
-  background: #234638;
+  color: var(--tint-ink);
+  background: var(--tint-strong);
 }
 .matrix tr.inactive td:not(:first-child) {
   opacity: 0.58;
@@ -84,16 +84,16 @@
 }
 .witness {
   padding: 12px 14px;
-  background: #15352d;
+  background: var(--tint);
   border-radius: 8px;
 }
 .witness > b {
   display: block;
   font: 620 17px var(--mono);
-  color: #d7f9ce;
+  color: var(--tint-ink);
 }
 .witness > b span {
-  color: #739789;
+  color: var(--muted);
 }
 .witness p {
   font-size: 13px;
@@ -109,7 +109,7 @@
   font-size: 13px;
 }
 .witness.unseen {
-  background: #3c2924;
+  background: var(--danger-fill);
 }
 .witness.forbidden {
   background: var(--shell);
@@ -147,7 +147,7 @@
 }
 .track {
   height: 9px;
-  background: #243f36;
+  background: var(--raised);
   border-radius: 8px;
   overflow: hidden;
   margin-top: 8px;
@@ -220,8 +220,8 @@
 }
 .ranges {
   margin: 9px 2.7ch 17px;
-  border-left: 1px solid #557269;
-  border-right: 1px solid #557269;
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
   position: relative;
 }
 .ranges:after {
@@ -232,23 +232,23 @@
   top: -4px;
   bottom: -4px;
   pointer-events: none;
-  background: #f6bf7320;
-  border-inline: 1px dashed #ffcf8888;
+  background: var(--cross);
+  border-inline: 1px dashed var(--tint-line);
 }
 .ranges span {
   display: block;
   width: 66.666%;
   font-weight: 560;
-  background: #215343;
+  background: var(--tint);
   padding: 6px 13px;
-  color: var(--teal);
+  color: var(--accent);
   border-radius: 4px;
   font-size: 13px;
 }
 .ranges span + span {
   margin: 5px 0 0 auto;
-  background: #54342c;
-  color: #ffc4b6;
+  background: var(--danger-fill);
+  color: var(--danger);
   text-align: right;
 }
 .compare-entry {
@@ -311,13 +311,13 @@
 }
 #results .sort:hover,
 #results th:not([aria-sort="none"]) .sort {
-  color: var(--lime);
+  color: var(--accent);
 }
 #results tbody tr {
   cursor: pointer;
 }
 #results tbody tr:hover {
-  background: #18362f;
+  background: var(--mid);
 }
 #results td:nth-child(2) > span {
   display: block;
@@ -347,8 +347,8 @@
 .tiny-tag {
   font-size: 11px;
   margin-left: 9px;
-  background: #253c29;
-  color: var(--lime);
+  background: var(--tint);
+  color: var(--accent);
   padding: 3px 6px;
   border-radius: 5px;
   white-space: nowrap;
@@ -386,8 +386,8 @@
   min-width: 34px;
 }
 #pages .square[aria-current] {
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 .issue-layout {
   grid-template-columns: minmax(310px, 32%) 1fr;
@@ -396,7 +396,7 @@
   border-right: 1px solid var(--line);
   overflow-y: auto;
   max-height: clamp(620px, 78vh, 990px);
-  background: #0d201b;
+  background: var(--shell);
   position: relative;
   align-self: stretch;
   overscroll-behavior: contain;
@@ -419,12 +419,12 @@
   color: var(--ink);
 }
 .issue-item[aria-pressed="true"] {
-  background: #224639;
-  color: #f0fff7;
+  background: var(--tint);
+  color: var(--ink);
   font-weight: 590;
 }
 .issue-item[aria-pressed="true"] code {
-  color: var(--lime);
+  color: var(--accent);
 }
 .issue-item code {
   font-size: 14px;
@@ -433,7 +433,7 @@
 .issue-item b {
   font-size: 13px;
   font-weight: 510;
-  color: var(--gold);
+  color: var(--partial);
 }
 .issue-item b.high {
   color: var(--danger);
@@ -444,7 +444,7 @@
 .issue-title h2 {
   font-family: var(--mono);
   font-size: 21px;
-  color: var(--lime);
+  color: var(--accent);
 }
 .issue-meta {
   display: flex;
@@ -479,7 +479,7 @@
   overflow-wrap: anywhere;
 }
 .issue-body p.assumption {
-  color: var(--gold);
+  color: var(--partial);
   margin-top: 11px;
 }
 .issue-source {
@@ -494,7 +494,7 @@
   gap: 24px;
 }
 .priority {
-  color: var(--gold);
+  color: var(--partial);
 }
 .priority.high {
   color: var(--danger);
@@ -544,8 +544,8 @@
   color: var(--muted);
 }
 .person-button[aria-pressed="true"] {
-  background: #214737;
-  color: var(--lime);
+  background: var(--tint);
+  color: var(--accent);
 }
 .person-button:hover {
   background: var(--raised);
@@ -562,7 +562,7 @@
   margin: 19px 0 6px;
 }
 .person-title .numeric {
-  color: var(--teal);
+  color: var(--accent);
   font-size: 18px;
 }
 .personal-outcome {
@@ -651,9 +651,9 @@ dialog {
   width: min(800px, 100% - 36px);
   max-width: none;
   color: var(--ink);
-  background: #132923;
-  border: 1px solid #3e5d51;
-  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
 }
 dialog[open] {
   display: flex;
@@ -664,14 +664,14 @@ dialog:has(.covtable) {
   width: min(1150px, 100% - 36px);
 }
 dialog::backdrop {
-  background: rgb(2 10 9 / 0.78);
+  background: var(--overlay);
 }
 .dialog-head {
   display: flex;
   padding: 19px 23px 18px 28px;
   align-items: center;
   gap: 12px;
-  background: #162f28;
+  background: var(--mid);
   border-bottom: 1px solid var(--line);
 }
 .dialog-head h2 {
@@ -680,7 +680,7 @@ dialog::backdrop {
   overflow-wrap: anywhere;
 }
 .dialog-head h2 code {
-  color: var(--lime);
+  color: var(--accent);
   margin-right: 8px;
 }
 #detailBody {
@@ -735,12 +735,25 @@ dialog::backdrop {
   gap: 1px;
   overflow: hidden;
   border-radius: 11px;
-  background: #345247;
+  background: var(--line);
   margin: 10px 0 2px;
 }
 .verdict-grid > div {
   padding: 15px;
-  background: #0b1d19;
+  background: var(--shell);
+}
+/* Distinguish the failed observation from the expected and fixed values in dense comparisons. */
+.verdict-grid > div:has(h3 .fail) {
+  background: var(--danger-fill);
+}
+.verdict-grid > div:has(h3 .fail) h3 {
+  color: var(--danger);
+}
+.verdict-grid > div:last-child:has(h3 .pass) {
+  background: var(--tint);
+}
+.verdict-grid > div:last-child:has(h3 .pass) h3 {
+  color: var(--tint-ink);
 }
 .verdict-grid h3,
 .data-source h3 {
@@ -754,13 +767,14 @@ dialog::backdrop {
   margin-bottom: 9px;
 }
 .verdict-grid p {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.7;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
 .verdict-grid small {
   display: block;
+  color: var(--secondary);
   margin-top: 7px;
   overflow-wrap: anywhere;
   line-height: 1.6;
@@ -795,6 +809,16 @@ dialog::backdrop {
   padding: 9px 12px;
   font-size: 14px;
 }
+.flag-table tr:has(mark) td {
+  background: var(--tint);
+  font-weight: 650;
+}
+.flag-table mark {
+  color: var(--accent-ink);
+  background: var(--accent);
+  padding: 0 2px;
+  border-radius: 2px;
+}
 .flag-table td:last-child {
   white-space: nowrap;
 }
@@ -805,8 +829,15 @@ dialog::backdrop {
   margin-top: 16px;
   font-size: 14px;
 }
+#runOutput .run-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 9px;
+}
 #runOutput p {
-  margin: 6px 0;
+  margin: 8px 0;
   overflow-wrap: anywhere;
 }
 #runOutput .status {
@@ -823,7 +854,7 @@ dialog::backdrop {
   height: 16px;
   border-radius: 50%;
   border: 2px solid var(--line);
-  border-top-color: var(--teal);
+  border-top-color: var(--accent);
   animation: rotate 1s linear infinite;
 }
 @keyframes rotate {
@@ -846,13 +877,13 @@ dialog::backdrop {
   font-size: 14px;
 }
 .step code {
-  color: var(--teal);
+  color: var(--accent);
 }
 .step svg {
   margin-left: auto;
 }
 .step:hover {
-  color: var(--lime);
+  color: var(--accent);
 }
 .shortcuts {
   margin-top: 22px;
@@ -864,8 +895,8 @@ dialog::backdrop {
   padding-bottom: 105px;
 }
 #tourbar {
-  background: #1b372f;
-  border-top: 1px solid #527264;
+  background: var(--panel);
+  border-top: 1px solid var(--rule);
   position: fixed;
   z-index: 6;
   bottom: 0;
@@ -881,12 +912,12 @@ dialog::backdrop {
 }
 .tour-inner > .numeric {
   font-size: 18px;
-  color: var(--lime);
+  color: var(--accent);
   white-space: nowrap;
 }
 .tour-inner p {
   font-size: 14px;
-  color: #c4d8d0;
+  color: var(--secondary);
   margin-top: 2px;
 }
 .tour-inner .controls {

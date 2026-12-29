@@ -1,0 +1,297 @@
+/* Projection is a view of the same UI, never a separately authored result. */
+.project-toggle[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.count-change {
+  display: block;
+  margin-top: 4px;
+  font-weight: 690;
+}
+.verdict-grid > div:has(.fail) .count-change {
+  color: var(--danger);
+}
+.verdict-grid > div:last-child:has(.pass) .count-change {
+  color: var(--tint-ink);
+}
+/* The full mobile layout already stacks input, result and sample rows. */
+@media (max-width: 879px) {
+  #lab .utilities .project-toggle {
+    display: none;
+  }
+}
+@media (max-width: 759px) {
+  dialog .project-toggle {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .topbar .brand {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .topbar .mark {
+    width: 24px;
+    height: 24px;
+  }
+  .header-tools .tool {
+    min-width: 31px;
+    width: 31px;
+  }
+  #nav {
+    font-size: 11.5px;
+    gap: 4px;
+  }
+}
+
+@media (min-width: 880px) {
+  .projecting:has(#lab:not([hidden])) .site-header,
+  .projecting #labNote {
+    display: none;
+  }
+  .projecting #lab {
+    padding-bottom: 14px;
+  }
+  .projecting #lab .title-row {
+    padding-block: clamp(12px, 2.5vh, 30px);
+  }
+  .projecting #lab h1 {
+    font-size: clamp(31px, 2.9vw, 48px);
+  }
+  .projecting #lab h2 {
+    font-size: clamp(19px, 1.8vw, 29px);
+  }
+  .projecting #lab .sample-id,
+  .projecting #rowId {
+    font-size: clamp(18px, 1.7vw, 27px);
+  }
+  .projecting #lab .sample-bar p,
+  .projecting #lab .sample-hit,
+  .projecting #lab .model-button,
+  .projecting #lab .button,
+  .projecting #lab .tool,
+  .projecting #lab .text-button,
+  .projecting #lab .next-link {
+    font-size: clamp(14px, 1.27vw, 20px);
+  }
+  .projecting #lab .seg .option,
+  .projecting #lab .switchline {
+    font-size: clamp(14px, 1.38vw, 22px);
+  }
+  .projecting #lab .switchline > span {
+    width: 3em;
+    font-weight: 570;
+  }
+  .projecting #lab .course-name > b {
+    font-size: clamp(16px, 1.55vw, 24px);
+    font-weight: 670;
+  }
+  .projecting #outTitle strong {
+    font-size: clamp(23px, 2.1vw, 32px);
+  }
+  .projecting #lab .sample-bits {
+    display: none;
+  }
+  .projecting #lab .sample {
+    border-radius: 7px;
+  }
+  .projecting #lab .sample[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .projecting #lab .sample[aria-pressed="true"] .sample-hit {
+    color: inherit;
+  }
+  .projecting #lab .legend,
+  .projecting #outTitle,
+  .projecting #conditionFoot,
+  .projecting #outFoot .status,
+  .projecting #lab .course-status,
+  .projecting #lab .course-name small {
+    font-size: clamp(13px, 1.2vw, 19px);
+  }
+  .projecting #lab .seg button:before {
+    display: none;
+  }
+  .projecting #lab .course {
+    gap: 8px;
+  }
+}
+@media (min-width: 1100px) and (min-height: 700px) {
+  .projecting:not(.tour-mode) #lab {
+    --pane: clamp(408px, 61vh, 700px);
+  }
+  .projecting:not(.tour-mode) .seg .option {
+    min-height: clamp(36px, 5vh, 53px);
+  }
+  .projecting:not(.tour-mode) .sample {
+    height: clamp(56px, 8.6vh, 88px);
+  }
+  .projecting:not(.tour-mode) #lab .model-button,
+  .projecting:not(.tour-mode) #lab .tool {
+    height: 42px;
+  }
+  .projecting #lab .course.hit {
+    box-shadow: inset 0 0 0 1px var(--tint-line);
+  }
+}
+@media (min-width: 1100px) and (min-height: 836px) and (max-height: 900px) {
+  .projecting:not(.tour-mode) #lab :is(.inputs, .answers) {
+    padding-block: 18px;
+  }
+  .projecting:not(.tour-mode) #catalog {
+    margin-block: 12px;
+  }
+  .projecting:not(.tour-mode) #switches {
+    margin-block: 16px;
+    gap: 10px;
+  }
+}
+@media (min-width: 880px) and (max-height: 705px) {
+  .projecting.tour-mode #lab .title-row {
+    padding-block: 5px;
+  }
+  .projecting.tour-mode #lab h1 {
+    font-size: 26px;
+  }
+  .projecting.tour-mode #lab h2 {
+    font-size: 17px;
+  }
+  .projecting.tour-mode #lab .course-name > b {
+    font-size: 15px;
+  }
+  .projecting.tour-mode #lab .course-name small {
+    font-size: 12px;
+  }
+  .projecting.tour-mode #lab .legend {
+    font-size: 12px;
+    margin-block: 5px 9px;
+  }
+}
+@media (min-width: 760px) {
+  .projecting dialog:has(.record-stamp)::backdrop {
+    background: var(--bg) var(--plate) center / cover no-repeat;
+  }
+  .projecting dialog[open] {
+    max-height: min(97dvh, 1040px);
+  }
+  .projecting .dialog-head {
+    padding: 12px 18px 12px 24px;
+  }
+  .projecting .dialog-head h2 {
+    font-size: 26px;
+  }
+  .projecting #detailBody {
+    padding: 16px 24px 22px;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  .projecting #detailBody .desc:has(+ .flag-table) {
+    font-size: 17px;
+  }
+  .projecting #detailBody .flag-table :is(th, td),
+  .projecting #detailBody .button {
+    font-size: 18px;
+  }
+  .projecting #detailBody .flag-table :is(th, td) {
+    padding: 9px 12px;
+  }
+  .projecting #detailBody .section-text,
+  .projecting #detailBody .facts span {
+    font-size: 16px;
+  }
+  .projecting #detailBody .facts span {
+    padding: 5px 9px;
+  }
+  .projecting #detailBody .facts b {
+    color: var(--accent);
+  }
+  .projecting #detailBody .verdict-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .projecting #detailBody .verdict-grid > div {
+    padding: 13px 16px;
+  }
+  .projecting #detailBody .verdict-grid > div:first-child {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    grid-column: 1 / -1;
+  }
+  .projecting #detailBody .verdict-grid h3 {
+    font-size: 19px;
+    color: var(--ink);
+    margin-bottom: 5px;
+    flex-shrink: 0;
+  }
+  .projecting #detailBody .verdict-grid p {
+    font-size: 16px;
+    line-height: 1.52;
+  }
+  .projecting #detailBody .verdict-grid > div:not(:first-child):has(.count-change) {
+    display: flex;
+    flex-direction: column;
+  }
+  .projecting #detailBody .verdict-grid > div:not(:first-child) p:has(.count-change) {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+  }
+  .projecting #detailBody .verdict-grid > div:not(:first-child) .count-change {
+    font-size: 24px;
+    margin-block: 8px 3px;
+  }
+  .projecting #detailBody .verdict-grid small {
+    font-size: 15px;
+  }
+  .projecting #detailBody .status {
+    font-size: 18px;
+    font-weight: 690;
+  }
+  .projecting #detailBody .case-actions,
+  .projecting #detailBody .record-stamp + p,
+  .projecting #detailBody .data-source,
+  .projecting #detailBody .facts {
+    margin-top: 12px;
+  }
+  .projecting #detailBody .data-source {
+    padding-top: 10px;
+  }
+  .projecting #detailBody #runOutput {
+    font-size: 17px;
+    border: 1px solid var(--line);
+    padding: 11px 16px;
+  }
+  /* A matching rerun can omit the repeated sentence. Never collapse a discrepancy. */
+  .projecting #runOutput [data-matches="true"] ~ p:has(.count-change) .response-text {
+    display: none;
+  }
+  .projecting #runOutput [data-matches="true"] ~ p:has(.count-change) {
+    display: grid;
+    grid-template-columns: 4.5em 5.2em auto;
+    align-items: baseline;
+  }
+  .projecting #runOutput [data-matches="true"] ~ p:has(.count-change) .status {
+    justify-content: flex-start;
+  }
+  .projecting #runOutput:not([hidden]) + .data-source {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    padding-top: 6px;
+    margin-top: 7px;
+  }
+  .projecting #runOutput:not([hidden]) + .data-source > code {
+    display: none;
+  }
+  .projecting #runOutput:not([hidden]) + .data-source .actions-row {
+    margin: 0;
+  }
+  .projecting #runOutput .count-change {
+    display: inline-block;
+    font-size: 19px;
+    margin: 0;
+  }
+}

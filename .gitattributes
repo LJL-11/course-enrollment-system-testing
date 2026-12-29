@@ -7,4 +7,5 @@ src/test/**/*.java text eol=lf
 seminar-demo/** text=auto eol=lf
 seminar-demo/start.cmd text eol=crlf
 seminar-demo/**/*.woff2 binary
+seminar-demo/**/*.webp binary
 .impeccable/*.json text eol=lf

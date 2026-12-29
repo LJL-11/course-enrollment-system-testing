@@ -1,0 +1,5 @@
+﻿model,group,total,passed,failed,pair_coverage,pair_total,triple_coverage,triple_total,empty_hits
+filter3,全组合,8,8,0,12,12,8,8,2
+filter3,Pairwise,4,4,0,12,12,4,8,0
+filter6,全组合,64,64,0,60,60,160,160,35
+filter6,Pairwise,6,6,0,60,60,110,160,2

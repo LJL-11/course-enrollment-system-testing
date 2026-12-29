@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | filter3.csv | P01–04、E01–08 | P 为单独执行的样本，E 为全量 |
 | filter6.csv | Q01–06、F01–64 | Q 为单独执行的样本，F 为全量 |
+| [extended/filter-supplement.csv](extended/filter-supplement.csv) | SH301–302、SH601–604、SB01–14 | 主分支新增的 20 条课程筛选用例，课堂 365 项归档单独保留 |
 | password.csv | PW01–32 | 口令规则，全部为合成字符串 |
 | identity.csv | ID01–04 | 固定新用户名，改变姓氏与邮箱 |
 | enrollment.csv | EN01–16 | 入口、满员、重复、冲突 |

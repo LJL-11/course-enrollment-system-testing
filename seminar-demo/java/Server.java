@@ -212,6 +212,7 @@ public final class Server {
             var log = work.resolve("process.txt");
             Process child = new ProcessBuilder(javaBin.toString(), "-Dfile.encoding=UTF-8",
                     "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
+                    "-Dcourse.filter.group=classroom",
                     "-Duser.language=en", "-Duser.country=US", "-Xmx192m", "-cp", cp,
                     "classroom.Probe", test.id(), test.suite(), test.method())
                     .directory(work.toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();

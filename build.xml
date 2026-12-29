@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="course-enrollment-ant" default="all" basedir=".">
     <condition property="maven" value="mvn.cmd" else="mvn"><os family="windows"/></condition>
+    <property name="course.filter.group" value="all"/>
     <property name="report.dir" value="target/ant-reports"/>
     <property name="surefire.dir" value="target/surefire-reports"/>
     <property name="jacoco.dir" value="target/site/jacoco"/>
@@ -19,6 +20,7 @@
         <!-- Allow JaCoCo to finish on a red baseline. The default target checks XML below. -->
         <exec executable="${maven}" dir="." failonerror="true">
             <arg line="-B -ntp clean test -Dmaven.test.failure.ignore=true"/>
+            <arg value="-Dcourse.filter.group=${course.filter.group}"/>
         </exec>
         <fail message="Missing JaCoCo execution or test output">
             <condition><not><and>

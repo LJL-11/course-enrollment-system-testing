@@ -2,7 +2,13 @@
 
 本项目以课程高级筛选为主案例，另对九个业务模型建模。生成器先列可行输入、选出两两样本，再由 Java 测试实际调用程序。预期值在执行前生成。操作说明见[研讨验收](../docs/研讨验收.md)，查阅和单条重跑见[演示端](../seminar-demo/README.md)。
 
-## 可复现的实验
+## 课程筛选主案例
+
+[课程筛选组合测试完整设计、实测结果与复现方法](results/README.md)包含需求分析、等价类与因素水平、三因素手排、六因素两两覆盖、高阶交互和独立代码覆盖率对比。按同一组约束比较有效全组合数与样本数，分开记录生成和执行数量。
+
+`main` 的默认 Maven 和 Ant 套件共 385 项。下文的课堂对照固定在 365 项。新增的 [20 条扩展](cases/extended/filter-supplement.csv) 和 [72 条筛选见证](analysis/extended/course-filter-pair-witnesses.csv) 由 `scripts/course_filter_study.py` 独立生成，分别放入 `extended` 子目录，避免混入课堂输入表。
+
+## 可复现的课堂实验
 
 在项目根目录执行，使用 Python 3.10+ 标准库。
 

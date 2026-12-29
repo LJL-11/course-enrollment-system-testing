@@ -12,7 +12,23 @@
 - 对照两版 JaCoCo XML 和覆盖率明细的 51 行数据。校验范围包括项目、包和类，三个层级单独核算。
 - 结果见 `07_执行证据/生成与执行核对.csv`。课程筛选 3 因素、6 因素两组各自保留 4 条和 6 条独立抽样执行。生成与实际运行的数量都是每版 250 条，实际两两样本为 61 条。其它 115 项直接断言单独统计。
 
-## 从源代码组装
+## 从 main 组装
+
+在新的 `main` 克隆根目录执行。准备两个尚未使用的同级目录 `baseline` 和 `classroom`。第一步创建独立的临时工作树，第二步只在其中取回原始业务源码。两个版本共用当前测试与用例。请在工作树创建成功后再继续。
+
+```sh
+git worktree add --detach ../baseline HEAD
+git -C ../baseline restore --source=0e98747bf543965d30457f0d605f535f740e51a4 --worktree -- src/main
+python ../baseline/combinatorial-testing/scripts/run.py baseline --benchmark
+python combinatorial-testing/scripts/run.py fixed
+python seminar-demo/assemble.py --base ../baseline --fixed . --out ../classroom
+python seminar-demo/verify_evidence.py ../classroom
+python seminar-demo/verify_live.py ../classroom
+```
+
+`run.py` 与现场单条重跑选用 `classroom` 组，保留原版和修复版同一批 365 个编号。默认 `mvn clean test` 另外运行 20 条课程筛选扩展记录，总计 385 项。准备演示时，在两版的 `run.py` 和组装命令之间勿再运行会清空 `target` 的其他命令。
+
+## 从已发放的两份源码包组装
 
 假定两份源码同级，目录名分别为 baseline 和 fixed。使用 UTF-8，保留整个目录结构。首次构建需 JDK、Maven、Ant 和 Python，版本见[研讨验收](../docs/研讨验收.md)。
 

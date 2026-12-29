@@ -57,11 +57,14 @@ def main():
     args = parser.parse_args()
     reproducible()
     env, mvn, ant = setup()
+    # Match the registered 365-ID classroom comparison. Plain mvn test and
+    # ant also run the independent 20-row course-filter extension.
+    group = "-Dcourse.filter.group=classroom"
     if not args.maven and ant:
-        cmd = [ant, "evidence"]
+        cmd = [ant, group, "evidence"]
     else:
         print("Maven mode: JUnit XML and JaCoCo HTML. Ant HTML is available via ant evidence.")
-        cmd = [mvn, "-B", "-ntp", "clean", "test", "-Dmaven.test.failure.ignore=true"]
+        cmd = [mvn, "-B", "-ntp", "clean", "test", group, "-Dmaven.test.failure.ignore=true"]
     print("Running " + " ".join([Path(cmd[0]).name, *cmd[1:]]), flush=True)
     build = subprocess.run(cmd, cwd=PROJECT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     TARGET.mkdir(exist_ok=True)

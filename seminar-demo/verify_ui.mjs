@@ -438,6 +438,13 @@ try {
   await checkPresentation();
   const live = await listen();
   server = live.server;
+  // Direct entry from the guide must load its icon offline and keep the local server's origin.
+  await open(live.url + encodeURIComponent("01_启动与复现.html"));
+  assert.match(await page.locator('link[rel="icon"]').getAttribute("href"), /^data:image\/svg\+xml,/);
+  await click('a[href*="project=1"][href*="EN02"]');
+  await page.locator("#runButton").waitFor();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "ink");
+  assert.equal(await page.locator("#detail .project-toggle").getAttribute("aria-pressed"), "true");
   await open(live.url);
   await page.locator("#mode.connected").waitFor();
   await click('[data-action="tour"]');

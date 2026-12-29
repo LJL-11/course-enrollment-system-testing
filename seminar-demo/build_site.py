@@ -10,6 +10,13 @@ HERE = Path(__file__).resolve().parent
 WEB = HERE / "web"
 FONTS = HERE / "fonts"
 PAGE = "00_组合测试查阅.html"
+FAVICON = (
+    "data:image/svg+xml,"
+    "%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E"
+    "%3Cpath fill='%23d7ab66' d='M3 8L16 1L29 8L16 15Z M3 11L14 17V30L3 24Z'/%3E"
+    "%3Cpath fill='%23565e65' d='M18 30V17L29 11V24Z'/%3E"
+    "%3C/svg%3E"
+)
 CSS = ("palette", "styles", "board", "records", "responsive", "projection")
 JS = ("base", "space", "lab", "coverage", "records", "evidence", "app")
 
@@ -45,6 +52,7 @@ def render(data, out):
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     result = (
         text(WEB / "index.html")
+        .replace("@@icon@@", FAVICON)
         .replace("/*STYLES*/", styles)
         .replace("/*APP*/", body)
         .replace("/*DATA*/", payload)

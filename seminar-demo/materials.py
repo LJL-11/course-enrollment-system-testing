@@ -11,7 +11,7 @@ from shutil import copy2
 from verify_evidence import BALANCE, verify
 from generator_kit import KIT, make_kit
 
-from build_site import HERE, PAGE
+from build_site import FAVICON, HERE, PAGE
 
 ROLE = "06_分工材料"
 EVIDENCE = "07_执行证据"
@@ -115,6 +115,7 @@ def write_page(path, title, body, deep=False):
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} · 在线选课系统组合测试</title>
+<link rel="icon" href="{FAVICON}">
 <style>{css}</style></head>
 <body><header><div class="nav">{link(prefix + PAGE, "在线选课系统 · 返回组合实验")}<span>软件测试技术　课堂研讨</span></div></header>
 <main><h1>{e(title)}</h1>{body}
